@@ -175,7 +175,13 @@ export default function CartDrawer({ cart, updateQty, open, setOpen }: Props) {
                     💬 前往小羊日常 LINE 貼上訂單 →
 
 
-                    )}
-
+                   )}
+                  
                   </>
                   )}
+
+                  
+                  )}
+                </>
+              );
+                    }
