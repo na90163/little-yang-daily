@@ -4,9 +4,9 @@ import { useMemo, useState } from "react";
 import { calcCart } from "@/lib/promo";
 
 const LINE_URL = "https://lin.ee";
-const BANK_NAME = "（中華郵政 700）";
-const BANK_ACCOUNT = "（01214040243618）";
-const ACCOUNT_NAME = "（楊芷琪）";
+const BANK_NAME = "中華郵政 700";
+const BANK_ACCOUNT = "01214040243618";
+const ACCOUNT_NAME = "楊芷琪";
 
 const fmt = (n: number) => new Intl.NumberFormat("zh-TW").format(Math.round(n));
 type Props = { cart: Record<string, number>; updateQty: (id: string, d: number) => void; open: boolean; setOpen: (v: boolean) => void };
@@ -95,9 +95,9 @@ export default function CartDrawer({ cart, updateQty, open, setOpen }: Props) {
                 </div>
                 <div style={{ ...box, background: "#f8f5ef", fontSize: 12, lineHeight: 1.7 }}>
                   <b style={{ color: "#8c7864", fontSize: 13 }}>🏦 匯款轉帳資訊</b>
-                  <div>銀行：{中華郵政 700}</div>
-                  <div>帳號：{01214040243618}</div>
-                  <div>戶名：{楊芷琪}</div>
+                  <div>銀行：{BANK_NAME}</div>
+                  <div>帳號：{BANK_ACCOUNT}</div>
+                  <div>戶名：{ACCOUNT_NAME}</div>
                   <small style={{ color: "#968778" }}>※ 傳送訂單至 LINE 並完成匯款後，請提供帳號後五碼核對</small>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8, borderTop: "1px solid #dfd6c7", paddingTop: 10 }}>
