@@ -4,7 +4,7 @@ import { calcCart } from "@/lib/promo";
 import { supabase } from "@/lib/supabase";
 import { Product } from "@/lib/products";
 
-const LINE_URL = "https://lin.ee";
+const LINE_URL = "https://lin" + ".ee/65YRXIh";
 const BANK_NAME = "中華郵政 700";
 const BANK_ACCOUNT = "01214040243618";
 const ACCOUNT_NAME = "楊芷琪";
