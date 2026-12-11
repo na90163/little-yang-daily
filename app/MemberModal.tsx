@@ -1,5 +1,4 @@
 "use client";
-
 import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 
@@ -13,40 +12,28 @@ export default function MemberModal({ open, setOpen, user }: Props) {
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
   const [orders, setOrders] = useState<any[]>([]);
+  const [sel, setSel] = useState<any>(null);
 
   useEffect(() => {
-    const { data: sub } = supabase.auth.onAuthStateChange((ev) => {
-      if (ev === "PASSWORD_RECOVERY") { setMode("reset"); setOpen(true); }
-    });
+    const { data: sub } = supabase.auth.onAuthStateChange((ev) => { if (ev === "PASSWORD_RECOVERY") { setMode("reset"); setOpen(true); } });
     return () => sub.subscription.unsubscribe();
   }, [setOpen]);
 
   useEffect(() => {
     if (open && user) {
-      supabase.from("orders").select("*").order("created_at", { ascending: false }).then(({ data }) => {
-        if (data) setOrders(data);
-      });
+      setSel(null);
+      supabase.from("orders").select("*").order("created_at", { ascending: false }).then(({ data }) => { if (data) setOrders(data); });
     }
   }, [open, user]);
 
   if (!open) return null;
 
   const handleAuth = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoading(true); setMsg("");
-    if (mode === "login") {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
-      setMsg(error ? "登入失敗：" + error.message : "登入成功！");
-    } else if (mode === "signup") {
-      const { error } = await supabase.auth.signUp({ email, password });
-      setMsg(error ? "註冊失敗：" + error.message : "註冊成功！已自動為您登入。");
-    } else if (mode === "forgot") {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
-      setMsg(error ? "發送失敗：" + error.message : "重設密碼信已寄出，請至信箱點擊連結！");
-    } else if (mode === "reset") {
-      const { error } = await supabase.auth.updateUser({ password });
-      setMsg(error ? "更新失敗：" + error.message : "密碼已成功更新！");
-    }
+    e.preventDefault(); setLoading(true); setMsg("");
+    if (mode === "login") { const { error } = await supabase.auth.signInWithPassword({ email, password }); setMsg(error ? "登入失敗：" + error.message : "登入成功！"); }
+    else if (mode === "signup") { const { error } = await supabase.auth.signUp({ email, password }); setMsg(error ? "註冊失敗：" + error.message : "註冊成功！已自動登入。"); }
+    else if (mode === "forgot") { const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin }); setMsg(error ? "發送失敗：" + error.message : "重設密碼信已寄出！"); }
+    else if (mode === "reset") { const { error } = await supabase.auth.updateUser({ password }); setMsg(error ? "更新失敗：" + error.message : "密碼已更新！"); }
     setLoading(false);
   };
 
@@ -59,28 +46,35 @@ export default function MemberModal({ open, setOpen, user }: Props) {
           <b style={{ fontSize: 18 }}>🐑 小羊日常會員中心</b>
           <button onClick={() => setOpen(false)} style={{ background: "none", border: 0, fontSize: 20, cursor: "pointer" }}>✕</button>
         </div>
-
         {user && mode !== "reset" ? (
-          <>
-            <div style={{ background: "#ebe3d5", padding: 12, borderRadius: 8, fontSize: 13, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <span>會員帳號：<b>{user.email}</b></span>
-              <button onClick={() => supabase.auth.signOut()} style={{ background: "#fff", border: "1px solid #dfd6c7", borderRadius: 4, padding: "4px 10px", fontSize: 12, cursor: "pointer" }}>登出</button>
+          sel ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: 10, fontSize: 13, lineHeight: 1.6 }}>
+              <button onClick={() => setSel(null)} style={{ alignSelf: "flex-start", background: "#ebe3d5", border: 0, borderRadius: 6, padding: "6px 12px", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>← 返回訂單列表</button>
+              <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 14, borderRadius: 8 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid #eee", paddingBottom: 8, marginBottom: 8 }}><span>單號：#{sel.id.slice(0, 8)}</span><b style={{ color: "#8c584c" }}>{sel.status}</b></div>
+                <div style={{ color: "#8c7864", fontSize: 12, marginBottom: 8 }}>時間：{new Date(sel.created_at).toLocaleString("zh-TW")}</div>
+                <b>🛒 訂購商品：</b><div style={{ whiteSpace: "pre-line", background: "#f8f5ef", padding: 8, borderRadius: 6, margin: "4px 0 8px" }}>{sel.items_text}</div>
+                {sel.gifts_text && <div style={{ color: "#8c584c", marginBottom: 8 }}>🎁 <b>符合贈品：</b>{sel.gifts_text}</div>}
+                <div style={{ fontSize: 15, fontWeight: "bold", borderTop: "1px solid #eee", paddingTop: 8, marginBottom: 8 }}>💰 應付總額：NT$ {fmt(sel.total_amount)}</div>
+                <b>📦 收件資訊：</b><div>收件人：{sel.customer_name}（{sel.customer_phone}）</div><div>寄送：{sel.delivery_method}｜{sel.delivery_address}</div>
+              </div>
             </div>
-            <b style={{ fontSize: 15 }}>📦 我的歷史訂單（共 {orders.length} 筆）</b>
-            {orders.length === 0 ? <p style={{ color: "#968778", fontSize: 13 }}>目前尚無訂單紀錄，結帳時登入會員即可自動保存訂單！</p> : (
-              orders.map((o) => (
-                <div key={o.id} style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 12, borderRadius: 8, fontSize: 12, lineHeight: 1.6 }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid #eee", paddingBottom: 6, marginBottom: 6 }}>
-                    <span style={{ color: "#8c7864" }}>{new Date(o.created_at).toLocaleDateString("zh-TW")}</span>
-                    <b style={{ color: "#8c584c" }}>{o.status}</b>
-                  </div>
+          ) : (
+            <>
+              <div style={{ background: "#ebe3d5", padding: 12, borderRadius: 8, fontSize: 13, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span>帳號：<b>{user.email}</b></span>
+                <button onClick={() => supabase.auth.signOut()} style={{ background: "#fff", border: "1px solid #dfd6c7", borderRadius: 4, padding: "4px 10px", fontSize: 12, cursor: "pointer" }}>登出</button>
+              </div>
+              <b style={{ fontSize: 15 }}>📦 我的歷史訂單（點擊查看明細）</b>
+              {orders.length === 0 ? <p style={{ color: "#968778", fontSize: 13 }}>目前尚無訂單紀錄！</p> : orders.map((o) => (
+                <div key={o.id} onClick={() => setSel(o)} style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 12, borderRadius: 8, fontSize: 12, lineHeight: 1.6, cursor: "pointer" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid #eee", paddingBottom: 6, marginBottom: 6 }}><span style={{ color: "#8c7864" }}>{new Date(o.created_at).toLocaleDateString("zh-TW")}</span><b style={{ color: "#8c584c" }}>{o.status} ›</b></div>
                   <div style={{ whiteSpace: "pre-line" }}>{o.items_text}</div>
-                  {o.gifts_text && <div style={{ color: "#8c584c", marginTop: 4 }}>🎁 贈品：{o.gifts_text}</div>}
-                  <div style={{ marginTop: 6, fontWeight: "bold", fontSize: 13 }}>應付總額：NT$ {fmt(o.total_amount)}（{o.delivery_method}）</div>
+                  <div style={{ marginTop: 6, fontWeight: "bold", fontSize: 13, display: "flex", justifyContent: "space-between" }}><span>NT$ {fmt(o.total_amount)}</span><span style={{ color: "#8c7864", fontWeight: "normal" }}>查看明細 →</span></div>
                 </div>
-              ))
-            )}
-          </>
+              ))}
+            </>
+          )
         ) : (
           <form onSubmit={handleAuth} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <div style={{ display: "flex", gap: 8 }}>
@@ -89,9 +83,7 @@ export default function MemberModal({ open, setOpen, user }: Props) {
             </div>
             {mode !== "reset" && <input type="email" required placeholder="請輸入 Email 信箱" value={email} onChange={(e) => setEmail(e.target.value)} style={inp} />}
             {mode !== "forgot" && <input type="password" required minLength={6} placeholder={mode === "reset" ? "請輸入新密碼（至少6碼）" : "請輸入密碼（至少6碼）"} value={password} onChange={(e) => setPassword(e.target.value)} style={inp} />}
-            <button type="submit" disabled={loading} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 6, padding: 12, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
-              {loading ? "處理中..." : mode === "login" ? "登入會員" : mode === "signup" ? "立即註冊" : mode === "forgot" ? "寄送重設密碼信" : "確認修改密碼"}
-            </button>
+            <button type="submit" disabled={loading} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 6, padding: 12, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>{loading ? "處理中..." : mode === "login" ? "登入會員" : mode === "signup" ? "立即註冊" : mode === "forgot" ? "寄送重設密碼信" : "確認修改密碼"}</button>
             {mode === "login" && <button type="button" onClick={() => { setMode("forgot"); setMsg(""); }} style={{ background: "none", border: 0, color: "#8c7864", fontSize: 12, cursor: "pointer", textDecoration: "underline" }}>忘記密碼？點此重設</button>}
             {msg && <div style={{ background: "#ebe3d5", padding: 10, borderRadius: 6, fontSize: 12, textAlign: "center" }}>{msg}</div>}
           </form>
