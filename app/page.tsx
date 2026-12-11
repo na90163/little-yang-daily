@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import CartDrawer from "./CartDrawer";
 import MemberModal from "./MemberModal";
 
-const LOGO_URL = "/logo.png.png";
+const LOGO_URL = "/logo.png";
 const brands = ["全部", "愛康", "葡眾", "安麗", "艾多美"];
 const money = (n: number) => new Intl.NumberFormat("zh-TW").format(Math.round(n));
 
