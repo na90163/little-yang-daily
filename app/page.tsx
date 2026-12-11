@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { products } from "@/lib/products";
 import CartDrawer from "./CartDrawer";
 
-const LOGO_URL = "/logo.png.png";
+const LOGO_URL = "/logo.png";
 const brands = ["全部", "愛康", "葡眾", "安麗", "艾多美"];
 const money = (n: number) => new Intl.NumberFormat("zh-TW").format(Math.round(n));
 
