@@ -1,10 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { products } from "@/lib/products";
+import { supabase } from "@/lib/supabase";
 import CartDrawer from "./CartDrawer";
+import MemberModal from "./MemberModal";
 
-const LOGO_URL = "/logo.png";
+const LOGO_URL = "/logo.png.png";
 const brands = ["全部", "愛康", "葡眾", "安麗", "艾多美"];
 const money = (n: number) => new Intl.NumberFormat("zh-TW").format(Math.round(n));
 
@@ -12,32 +14,27 @@ export default function HomePage() {
   const [brand, setBrand] = useState("全部");
   const [query, setQuery] = useState("");
   const [cart, setCart] = useState<Record<string, number>>({});
-  const [open, setOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [memberOpen, setMemberOpen] = useState(false);
+  const [user, setUser] = useState<any>(null);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setUser(data.user));
+    const { data: sub } = supabase.auth.onAuthStateChange((_, session) => setUser(session?.user || null));
+    return () => sub.subscription.unsubscribe();
+  }, []);
 
   const visible = useMemo(
-    () =>
-      products.filter(
-        (p) =>
-          p.active &&
-          (brand === "全部" || p.brand === brand) &&
-          p.name.toLowerCase().includes(query.trim().toLowerCase())
-      ),
+    () => products.filter((p) => p.active && (brand === "全部" || p.brand === brand) && p.name.toLowerCase().includes(query.trim().toLowerCase())),
     [brand, query]
   );
 
-  const totalCount = useMemo(
-    () => Object.values(cart).reduce((sum, n) => sum + n, 0),
-    [cart]
-  );
+  const totalCount = useMemo(() => Object.values(cart).reduce((sum, n) => sum + n, 0), [cart]);
 
   const updateQty = (id: string, delta: number) => {
     setCart((prev) => {
       const next = (prev[id] || 0) + delta;
-      if (next <= 0) {
-        const copy = { ...prev };
-        delete copy[id];
-        return copy;
-      }
+      if (next <= 0) { const copy = { ...prev }; delete copy[id]; return copy; }
       return { ...prev, [id]: next };
     });
   };
@@ -49,10 +46,12 @@ export default function HomePage() {
           <img src={LOGO_URL} alt="小羊日常" style={{ height: 54, width: 54, objectFit: "cover", borderRadius: "50%" }} />
           <span><b>小羊日常</b><small>Little Yang Daily</small></span>
         </a>
-        <nav style={{ alignItems: "center" }}>
+        <nav style={{ alignItems: "center", gap: 14 }}>
           <a href="#mall">商城</a>
-          <a href="#promo">優惠</a>
-          <button onClick={() => setOpen(true)} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 20, padding: "8px 14px", fontSize: 13, cursor: "pointer" }}>
+          <button onClick={() => setMemberOpen(true)} style={{ background: "#fff", color: "#5c4e41", border: "1px solid #dfd6c7", borderRadius: 20, padding: "7px 12px", fontSize: 12, cursor: "pointer" }}>
+            👤 {user ? "我的訂單" : "會員登入"}
+          </button>
+          <button onClick={() => setCartOpen(true)} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 20, padding: "8px 14px", fontSize: 13, cursor: "pointer" }}>
             🛒 購物車 ({totalCount})
           </button>
         </nav>
@@ -129,10 +128,10 @@ export default function HomePage() {
             );
           })}
         </div>
-        {visible.length === 0 && <p className="empty">找不到符合的商品，請試試其他關鍵字。</p>}
       </section>
 
-      <CartDrawer cart={cart} updateQty={updateQty} open={open} setOpen={setOpen} />
+      <CartDrawer cart={cart} updateQty={updateQty} open={cartOpen} setOpen={setCartOpen} user={user} onOpenMember={() => setMemberOpen(true)} />
+      <MemberModal open={memberOpen} setOpen={setMemberOpen} user={user} />
 
       <footer>
         <b>小羊日常 Little Yang Daily</b>
