@@ -3,7 +3,12 @@
 import { useMemo, useState } from "react";
 import { calcCart } from "@/lib/promo";
 
-const LINE_URL = "https://lin.ee/Uw8wsxO";
+const LINE_URL = "https://lin.ee";
+// 👇 請把這裡改成你的真實銀行與帳號資訊
+const BANK_NAME = "（請填寫銀行名稱，如：中國信託 822）";
+const BANK_ACCOUNT = "（請填寫你的匯款帳號）";
+const ACCOUNT_NAME = "（請填寫戶名，如：小羊日常）";
+
 const fmt = (n: number) => new Intl.NumberFormat("zh-TW").format(Math.round(n));
 type Props = { cart: Record<string, number>; updateQty: (id: string, d: number) => void; open: boolean; setOpen: (v: boolean) => void };
 
@@ -23,7 +28,7 @@ export default function CartDrawer({ cart, updateQty, open, setOpen }: Props) {
     const lines = s.items.map(({ product: p, qty }) => `・[${p.brand}] ${p.name} x${qty} = $${fmt(p.price * qty)}`).join("\n");
     const giftText = s.gifts.length ? `\n【符合贈品】\n${s.gifts.map((g) => `・${g}`).join("\n")}` : "";
     const discText = s.saved > 0 ? `\n愛康優惠（${s.ikQty}包 ${s.label}）：-$${fmt(s.saved)}` : "";
-    const text = `【小羊日常 Little Yang Daily 訂單明細】\n------------------------\n${lines}\n------------------------\n商品原價：$${fmt(s.goodsTotal + s.saved)}${discText}\n折後小計：$${fmt(s.goodsTotal)}\n運費：${s.ship === 0 ? "免運費" : `$${s.ship}`}\n應付總額：$${fmt(s.grandTotal)}${giftText}\n------------------------\n【收件資料】\n姓名：${name}\n電話：${phone}\n方式：${method}\n地址/門市：${addr}${note ? `\n備註：${note}` : ""}`;
+    const text = `【小羊日常 Little Yang Daily 訂單明細】\n------------------------\n${lines}\n------------------------\n商品原價：$${fmt(s.goodsTotal + s.saved)}${discText}\n折後小計：$${fmt(s.goodsTotal)}\n運費：${s.ship === 0 ? "免運費" : `$${s.ship}`}\n應付總額：$${fmt(s.grandTotal)}${giftText}\n------------------------\n【收件資料】\n姓名：${name}\n電話：${phone}\n方式：${method}\n地址/門市：${addr}${note ? `\n備註：${note}` : ""}\n------------------------\n【匯款資訊】\n銀行：${BANK_NAME}\n帳號：${BANK_ACCOUNT}\n戶名：${ACCOUNT_NAME}\n※ 匯款完成後請於 LINE 回傳「帳號後五碼」以便核對出貨！`;
     try { await navigator.clipboard.writeText(text); setCopied(true); }
     catch { alert("請複製以下明細傳送至 LINE：\n\n" + text); }
   };
@@ -88,6 +93,13 @@ export default function CartDrawer({ cart, updateQty, open, setOpen }: Props) {
                   {s.ikQty > 0 && <div style={{ display: "flex", justifyContent: "space-between", color: "#8c7864" }}><span>愛康折扣（{s.ikQty}包 / {s.label}）</span><span>- NT$ {fmt(s.saved)}</span></div>}
                   <div style={{ display: "flex", justifyContent: "space-between" }}><span>運費（滿 $1,000 免運）</span><span>{s.ship === 0 ? "免運費" : `NT$ ${s.ship}`}</span></div>
                   <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #dfd6c7", paddingTop: 8, fontSize: 16, fontWeight: "bold" }}><span>應付總金額</span><span>NT$ {fmt(s.grandTotal)}</span></div>
+                </div>
+                <div style={{ ...box, background: "#f8f5ef", fontSize: 12, lineHeight: 1.7 }}>
+                  <b style={{ color: "#8c7864", fontSize: 13 }}>🏦 匯款轉帳資訊</b>
+                  <div>銀行：{中華郵政 700}</div>
+                  <div>帳號：{01214040243618}</div>
+                  <div>戶名：{楊芷琪}</div>
+                  <small style={{ color: "#968778" }}>※ 傳送訂單至 LINE 並完成匯款後，請提供帳號後五碼核對</small>
                 </div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8, borderTop: "1px solid #dfd6c7", paddingTop: 10 }}>
                   <b style={{ fontSize: 14 }}>📦 填寫收件資訊</b>
