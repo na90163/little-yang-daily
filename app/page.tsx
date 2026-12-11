@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { products, Product } from "@/lib/products";
 
 const LINE_CHAT_URL = "https://lin.ee/Uw8wsxO";
+const LOGO_SRC = "/logo.png.png";
 
 const brands = ["全部", "愛康", "葡眾", "安麗", "艾多美"];
 const money = (n: number) => new Intl.NumberFormat("zh-TW").format(Math.round(n));
@@ -198,7 +199,7 @@ ${itemLines}
       <header className="topbar" style={{ position: "sticky", top: 0, zIndex: 40 }}>
         <a className="brandmark" href="#">
           <img
-            src="/logo.png"
+            src={LOGO_SRC}
             alt="小羊日常"
             style={{ height: "54px", width: "54px", objectFit: "cover", borderRadius: "50%" }}
           />
@@ -258,7 +259,7 @@ ${itemLines}
           }}
         >
           <img
-            src="/logo.png"
+            src={LOGO_SRC}
             alt="小羊日常 Little Yang Daily"
             style={{
               width: "360px",
@@ -313,338 +314,346 @@ ${itemLines}
           </div>
 
           <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: "18px", borderRadius: "8px" }}>
-<b style={{ color: "#8c7864", fontSize: "15px" }}>🎁 安麗獨家累贈
-• 每滿 $1,000 送 愛康護墊 1 包（20片）
-• 滿 $2,000 送 2 包，買越多送越多！
-<div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: "18px", borderRadius: "8px" }}>
-<b style={{ color: "#8c7864", fontSize: "15px" }}>🌸 愛康多件折扣
-13～15包 9折 ｜ 16～24包 85折
-25～35包 8折 ｜ 36～112包 75折
-113～299包 7折 ｜ 300包以上 65折
-SHOP BY BRAND
-探索品牌商城
+            <b style={{ color: "#8c7864", fontSize: "15px" }}>🎁 安麗獨家累贈
+              • 每滿 $1,000 送 愛康護墊 1 包（20片）
+              • 滿 $2,000 送 2 包，買越多送越多！
+              <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: "18px", borderRadius: "8px" }}>
+                <b style={{ color: "#8c7864", fontSize: "15px" }}>🌸 愛康多件折扣
+                  13～15包 9折 ｜ 16～24包 85折
+                  25～35包 8折 ｜ 36～112包 75折
+                  113～299包 7折 ｜ 300包以上 65折
+                  SHOP BY BRAND
+                  探索品牌商城
+                  
+                  共 {visible.length} 項商品
+                  {brands.map((b) => (
+          <button key={b} className={brand === b ? "selected" : ""} onClick={() => setBrand(b)}>
+            {b}
 
-共 {visible.length} 項商品
-{brands.map((b) => (
-<button key={b} className={brand === b ? "selected" : ""} onClick={() => setBrand(b)}>
-{b}
-
-))}
-⌕
-<input
-value={query}
-onChange={(e) => setQuery(e.target.value)}
-placeholder="搜尋商品名稱…"
-aria-label="搜尋商品名稱"
-/>
-{visible.map((p) => {
-const inCartQty = cart[p.id] || 0;
-return (
-<article className="product-card" key={p.id} style={{ display: "flex", flexDirection: "column" }}>
-
-{p.brand}
-小羊日常
-
-<div className="product-info" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-{p.category}
-{p.name}
-<div
-style={{
-marginTop: "auto",
-display: "flex",
-alignItems: "center",
-justifyContent: "space-between",
-gap: "8px",
-}}
->
-NT$ {money(p.price)}
-{inCartQty === 0 ? (
-<button
-onClick={() => updateQty(p.id, 1)}
-style={{
-background: "#8c7864",
-color: "#fff",
-border: "none",
-borderRadius: "4px",
-padding: "6px 12px",
-fontSize: "12px",
-cursor: "pointer",
-}}
->
-+ 加入
-
-) : (
-<div
-style={{
-display: "flex",
-alignItems: "center",
-gap: "8px",
-background: "#ebe3d5",
-borderRadius: "4px",
-padding: "3px 8px",
-}}
->
-<button
-onClick={() => updateQty(p.id, -1)}
-style={{ border: "none", background: "none", cursor: "pointer", fontWeight: "bold", color: "#5c4e41" }}
->
--
-
-<span style={{ fontSize: "13px", fontWeight: 600 }}>{inCartQty}
-<button
-onClick={() => updateQty(p.id, 1)}
-style={{ border: "none", background: "none", cursor: "pointer", fontWeight: "bold", color: "#5c4e41" }}
->
-+
-
-
-)}
+            ))}
+            ⌕
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="搜尋商品名稱…"
+              aria-label="搜尋商品名稱"
+              />
+            {visible.map((p) => {
+            const inCartQty = cart[p.id] || 0;
+            return (
+              <article className="product-card" key={p.id} style={{ display: "flex", flexDirection: "column" }}>
+                
+                {p.brand}
+                小羊日常
+                
+                <div className="product-info" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+                  {p.category}
+                  {p.name}
+                  <div
+                    style={{
+                      marginTop: "auto",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "8px",
+                    }}
+                    >
+                    NT$ {money(p.price)}
+                    {inCartQty === 0 ? (
+                      <button
+                        onClick={() => updateQty(p.id, 1)}
+                        style={{
+                          background: "#8c7864",
+                          color: "#fff",
+                          border: "none",
+                          borderRadius: "4px",
+                          padding: "6px 12px",
+                          fontSize: "12px",
+                          cursor: "pointer",
+                        }}
+                        >
+                        + 加入
+                        
+                        ) : (
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "8px",
+                            background: "#ebe3d5",
+                            borderRadius: "4px",
+                            padding: "3px 8px",
+                          }}
+                          >
+                          <button
+                            onClick={() => updateQty(p.id, -1)}
+                            style={{ border: "none", background: "none", cursor: "pointer", fontWeight: "bold", color: "#5c4e41" }}
+                            >
+                            -
+                            
+                            <span style={{ fontSize: "13px", fontWeight: 600 }}>{inCartQty}
+                              <button
+                                onClick={() => updateQty(p.id, 1)}
+                                style={{ border: "none", background: "none", cursor: "pointer", fontWeight: "bold", color: "#5c4e41" }}
+                                >
+                                +
 
 
-
-);
-})}
-
-{visible.length === 0 && 找不到符合的商品，請試試其他關鍵字。}
-{summary.totalCount > 0 && !cartOpen && (
-<div
-onClick={() => setCartOpen(true)}
-style={{
-position: "fixed",
-bottom: "20px",
-left: "50%",
-transform: "translateX(-50%)",
-background: "#5c4e41",
-color: "#fff",
-padding: "12px 24px",
-borderRadius: "30px",
-boxShadow: "0 8px 24px rgba(0,0,0,0.18)",
-display: "flex",
-alignItems: "center",
-gap: "16px",
-cursor: "pointer",
-zIndex: 45,
-fontSize: "13px",
-width: "max-content",
-maxWidth: "92vw",
-}}
->
-🛒 已選 {summary.totalCount} 件商品
-｜
-折後合計 NT$ {money(summary.finalGoodsTotal)}
-<span style={{ background: "#ebe3d5", color: "#5c4e41", padding: "4px 10px", borderRadius: "14px", fontWeight: 600 }}>
-查看明細與結帳 →
-
-
-)}
-{cartOpen && (
-<div
-style={{
-position: "fixed",
-inset: 0,
-background: "rgba(0,0,0,0.45)",
-zIndex: 60,
-display: "flex",
-justifyContent: "flex-end",
-}}
-onClick={() => setCartOpen(false)}
->
-<div
-onClick={(e) => e.stopPropagation()}
-style={{
-width: "100%",
-maxWidth: "460px",
-background: "#fcfaf6",
-height: "100%",
-overflowY: "auto",
-padding: "24px",
-display: "flex",
-flexDirection: "column",
-gap: "18px",
-}}
->
-<div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #dfd6c7", paddingBottom: "14px" }}>
-<h3 style={{ margin: 0, fontSize: "18px" }}>🛒 購物車與優惠試算
-<button
-onClick={() => setCartOpen(false)}
-style={{ background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#5c4e41" }}
->
-✕
-
-{summary.items.length === 0 ? (
-購物車目前是空的，快去挑選喜歡的商品吧！
-) : (
-<>
-{(summary.nextIkangHint || summary.freeShippingGap > 0) && (
-<div style={{ background: "#ebe3d5", padding: "12px 14px", borderRadius: "8px", fontSize: "12px", color: "#5c4e41", lineHeight: 1.6 }}>
-{summary.nextIkangHint && 💡 {summary.nextIkangHint}}
-{summary.freeShippingGap > 0 && (
-🚚 再買 NT$ {money(summary.freeShippingGap)} 即可享全館免運！
-)}
-
-)}
-<div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
-{summary.items.map(({ product, qty }) => (
-<div
-key={product.id}
-style={{
-display: "flex",
-justifyContent: "space-between",
-alignItems: "center",
-background: "#fff",
-padding: "10px 12px",
-borderRadius: "6px",
-border: "1px solid #dfd6c7",
-gap: "10px",
-}}
->
-<div style={{ flex: 1 }}>
-<span style={{ fontSize: "11px", color: "#8c7864" }}>{product.brand}
-<div style={{ fontSize: "13px", fontWeight: 500 }}>{product.name}
-<div style={{ fontSize: "12px", color: "#968778" }}>NT$ {money(product.price)} / 件
-
-<div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-<button
-onClick={() => updateQty(product.id, -1)}
-style={{ width: "26px", height: "26px", border: "1px solid #dfd6c7", background: "#f8f5ef", borderRadius: "4px", cursor: "pointer" }}
->
--
-
-<span style={{ fontSize: "13px", minWidth: "18px", textAlign: "center" }}>{qty}
-<button
-onClick={() => updateQty(product.id, 1)}
-style={{ width: "26px", height: "26px", border: "1px solid #dfd6c7", background: "#f8f5ef", borderRadius: "4px", cursor: "pointer" }}
->
-+
+                                )}
 
 
 
-))}
-{summary.gifts.length > 0 && (
-<div style={{ background: "#fff5f2", border: "1px solid #edd6cb", padding: "14px", borderRadius: "8px" }}>
-<b style={{ fontSize: "13px", color: "#8c584c" }}>🎁 恭喜獲得以下滿額贈品：
-{summary.gifts.map((g, i) => (• {g}
-))}
-{summary.atomyTotal >= 1000 && (
-<div style={{ marginTop: "10px", fontSize: "12px" }}>
-請選擇艾多美贈品牙刷刷頭：
-<select
-value={atomBrushType}
-onChange={(e) => setAtomBrushType(e.target.value)}
-style={{ padding: "6px", borderRadius: "4px", border: "1px solid #dfd6c7", width: "100%", fontSize: "12px" }}
->
-小型刷頭
-大型刷頭
+                                );
+                                })}
+
+                                {vi
+                                ible.length === 0 && 找不到符合的商品，請試試其他關鍵字。}
+                                {summary.totalCount > 0 && !cartOpen && (
+                                  <div
+                                    onClick={() => setCartOpen(true)}
+                                    style={{
+                                      position: "fixed",
+                                      bottom: "20px",
+                                      left: "50%",
+                                      transform: "translateX(-50%)",
+                                      background: "#5c4e41",
+                                      color: "#fff",
+                                      padding: "12px 24px",
+                                      borderRadius: "30px",
+                                      boxShadow: "0 8px 24px rgba(0,0,0,0.18)",
+                                      display: "flex",
+                                      alignItems: "center",
+                                      gap: "16px",
+                                      cursor: "pointer",
+                                      zIndex: 45,
+                                      fontSize: "13px",
+                                      width: "max-content",
+                                      maxWidth: "92vw",
+                                    }}
+                                    >
+
+                                    🛒 已選 {summary.totalCount} 件商品
+
+                                    ｜
+
+                                    折後合計 NT$ {money(summary.finalGoodsTotal)}
+
+                                    <span style={{ background: "#ebe3d5", color: "#5c4e41", padding: "4px 10px", borderRadius: "14px", fontWeight: 600 }}>
+                                      查看明細與結帳 →
 
 
-)}
+                                      )}
+                                      {cartOpen && (
+                                      <div
+                                        style={{
+                                          position: "fixed",
+                                          inset: 0,
+                                          background: "rgba(0,0,0,0.45)",
+                                          zIndex: 60,
+                                          display: "flex",
+                                          justifyContent: "flex-end",
+                                        }}
+                                        onClick={() => setCartOpen(false)}
+                                        >
+                                        <div
+                                          onClick={(e) => e.stopPropagation()}
+                                          style={{
+                                            width: "100%",
+                                            maxWidth: "460px",
+                                            background: "#fcfaf6",
+                                            height: "100%",
+                                            overflowY: "auto",
+                                            padding: "24px",
+                                            display: "flex",
+                                            flexDirection: "column",
+                                            gap: "18px",
+                                          }}
+                                          >
+                                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #dfd6c7", paddingBottom: "14px" }}>
+                                            <h3 style={{ margin: 0, fontSize: "18px" }}>🛒 購物車與優惠試算
+                                              <button
+                                                onClick={() => setCartOpen(false)}
+                                                style={{ background: "none", border: "none", fontSize: "20px", cursor: "pointer", color: "#5c4e41" }}
+                                                >
+                                                ✕
+                                                
+                                                {summary.items.length === 0 ? (
+                                                  購物車目前是空的，快去挑選喜歡的商品吧！
+                                                ) : (
+                                                  <>
+                                                    {(summary.nextIkangHint || summary.freeShippingGap > 0) && (
+                                                    <div style={{ background: "#ebe3d5", padding: "12px 14px", borderRadius: "8px", fontSize: "12px", color: "#5c4e41", lineHeight: 1.6 }}>
+                                                      {summary.nextIkangHint && 💡 {summary.nextIkangHint}}
+                                                      {summary.freeShippingGap > 0 && (
 
-)}
-<div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: "14px", borderRadius: "8px", fontSize: "13px", display: "flex", flexDirection: "column", gap: "8px" }}>
-<div style={{ display: "flex", justifyContent: "space-between" }}>
-商品原價小計
-NT$ {money(summary.finalGoodsTotal + summary.ikangSaved)}
+                                                      🚚 再買 NT$ {money(summary.freeShippingGap)} 即可享全館免運！
 
-{summary.ikangQty > 0 && (
-<div style={{ display: "flex", justifyContent: "space-between", color: "#8c7864" }}>
-愛康折扣（共 {summary.ikangQty} 包 / {summary.ikangDiscountLabel}）
-- NT$ {money(summary.ikangSaved)}
+                                                      )}
 
-)}
-<div style={{ display: "flex", justifyContent: "space-between" }}>
-運費（滿 $1,000 免運）
-{summary.shippingFee === 0 ? "免運費" : NT$ ${summary.shippingFee}}
+                                                      )}
+                                                      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+                                                        {summary.items.map(({ product, qty }) => (
+                                                      <div
+                                                        key={product.id}
+                                                        style={{
+                                                          display: "flex",
+                                                          justifyContent: "space-between",
+                                                          alignItems: "center",
+                                                          background: "#fff",
+                                                          padding: "10px 12px",
+                                                          borderRadius: "6px",
+                                                          border: "1px solid #dfd6c7",
+                                                          gap: "10px",
+                                                        }}
+                                                        >
+                                                        <div style={{ flex: 1 }}>
+                                                          <span style={{ fontSize: "11px", color: "#8c7864" }}>{product.brand}
+                                                            <div style={{ fontSize: "13px", fontWeight: 500 }}>{product.name}
+                                                              <div style={{ fontSize: "12px", color: "#968778" }}>NT$ {money(product.price)} / 件
 
-<div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #dfd6c7", paddingTop: "8px", fontSize: "16px", fontWeight: "bold", color: "#5c4e41" }}>
-應付總金額
-NT$ {money(summary.grandTotal)}
+                                                                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                                                                  <button
+                                                                    onClick={() => updateQty(product.id, -1)}
+                                                                    style={{ width: "26px", height: "26px", border: "1px solid #dfd6c7", background: "#f8f5ef", borderRadius: "4px", cursor: "pointer" }}
+                                                                    >
+                                                                    -
 
-<div style={{ display: "flex", flexDirection: "column", gap: "10px", borderTop: "1px solid #dfd6c7", paddingTop: "14px" }}>
-<b style={{ fontSize: "14px" }}>📦 填寫收件資訊
-<input
-placeholder="收件人姓名（必填）"
-value={customerName}
-onChange={(e) => setCustomerName(e.target.value)}
-style={{ padding: "10px", border: "1px solid #dfd6c7", borderRadius: "6px", fontSize: "13px" }}
-/>
-<input
-placeholder="聯絡電話（必填）"
-value={customerPhone}
-onChange={(e) => setCustomerPhone(e.target.value)}
-style={{ padding: "10px", border: "1px solid #dfd6c7", borderRadius: "6px", fontSize: "13px" }}
-/>
-<select
-value={deliveryMethod}
-onChange={(e) => setDeliveryMethod(e.target.value)}
-style={{ padding: "10px", border: "1px solid #dfd6c7", borderRadius: "6px", fontSize: "13px", background: "#fff" }}
->
-7-11 店到店
-全家 店到店
-宅配到府
-面交自取
-
-<input
-placeholder="取貨門市名稱 / 宅配地址（必填）"
-value={deliveryDetail}
-onChange={(e) => setDeliveryDetail(e.target.value)}
-style={{ padding: "10px", border: "1px solid #dfd6c7", borderRadius: "6px", fontSize: "13px" }}
-/>
-<input
-placeholder="訂單備註（選填）"
-value={note}
-onChange={(e) => setNote(e.target.value)}
-style={{ padding: "10px", border: "1px solid #dfd6c7", borderRadius: "6px", fontSize: "13px" }}
-/>
-<button
-onClick={handleCopyOrder}
-style={{
-marginTop: "6px",
-background: "#8c7864",
-color: "#fff",
-border: "none",
-borderRadius: "6px",
-padding: "14px",
-fontSize: "14px",
-fontWeight: 600,
-cursor: "pointer",
-}}
->
-📋 一鍵複製完整訂單明細
-{copiedSuccess && (
-<div style={{ background: "#e6f4ea", color: "#1e7e34", padding: "14px", borderRadius: "6px", fontSize: "13px", textAlign: "center", lineHeight: 1.6, display: "flex", flexDirection: "column", gap: "10px" }}>
-
-✅ 訂單明細已成功複製！
-
-
-請點擊下方綠色按鈕打開小羊日常 LINE 官方帳號，在聊天室長按「貼上」傳送即可完成訂購。
-
-<a
-href={LINE_CHAT_URL}
-target="_blank"
-rel="noopener noreferrer"
-style={{
-background: "#06C755",
-color: "#fff",
-padding: "12px",
-borderRadius: "6px",
-fontWeight: 600,
-textDecoration: "none",
-display: "block",
-}}
->
-💬 前往小羊日常 LINE 貼上訂單 →
+                                                                    <span style={{ fontSize: "13px", minWidth: "18px", textAlign: "center" }}>{qty}
+                                                                      <button
+                                                                        onClick={() => updateQty(product.id, 1)}
+                                                                        style={{ width: "26px", height: "26px", border: "1px solid #dfd6c7", background: "#f8f5ef", borderRadius: "4px", cursor: "pointer" }}
+                                                                        >
+                                                                        +
 
 
-)}
 
-</>
-)}
+                                                                        ))}
+                                                                        {summary.gifts.length > 0 && (
+                                                                          <div style={{ background: "#fff5f2", border: "1px solid #edd6cb", padding: "14px", borderRadius: "8px" }}>
+                                                                            <b style={{ fontSize: "13px", color: "#8c584c" }}>🎁 恭喜獲得以下滿額贈品：
+                                                                              {summary.gifts.map((g, i) => (• {g}
+                                                                              ))}
+                                                                              {summary.atomyTotal >= 1000 && (
+                                                                            <div style={{ marginTop: "10px", fontSize: "12px" }}>
+                                                                              請選擇艾多美贈品牙刷刷頭：
+                                                                              <select
+                                                                                value={atomBrushType}
+                                                                                onChange={(e) => setAtomBrushType(e.target.value)}
+                                                                                style={{ padding: "6px", borderRadius: "4px", border: "1px solid #dfd6c7", width: "100%", fontSize: "12px" }}
+                                                                                >
+                                                                                小型刷頭
+                                                                                大型刷頭
 
 
-)}
-小羊日常 Little Yang Daily
-追求生活中的美好能量
-© 2026 Little Yang Daily.
+                                                                                )}
 
-);
-}
+                                                                                )}
+                                                                                <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: "14px", borderRadius: "8px", fontSize: "13px", display: "flex", flexDirection: "column", gap: "8px" }}>
+                                                                                  <div style={{ display: "flex", justifyContent: "space-between" }}>
+                                                                                    商品原價小計
+                                                                                    NT$ {money(summary.finalGoodsTotal + summary.ikangSaved)}
+
+                                                                                    {summary.ikangQty > 0 && (
+                                                                                  <div style={{ display: "flex", justifyContent: "space-between", color: "#8c7864" }}>
+                                                                                    愛康折扣（共 {summary.ikangQty} 包 / {summary.ikangDiscountLabel}）
+                                                                                    - NT$ {money(summary.ikangSaved)}
+
+                                                                                    )}
+                                                                                    <div style={{ display: "flex", justifyContent: "space-between" }}>
+                                                                                      運費（滿 $1,000 免運）
+                                                                                      {summary.shippingFee === 0 ? "免運費" : NT$ ${summary.shippingFee}}
+
+                                                                                      <div style={{ display: "flex", justifyContent: "space-between", borderTop: "1px solid #dfd6c7", paddingTop: "8px", fontSize: "16px", fontWeight: "bold", color: "#5c4e41" }}>
+                                                                                        應付總金額
+                                                                                        NT$ {money(summary.grandTotal)}
+
+                                                                                        <div style={{ display: "flex", flexDirection: "column", gap: "10px", borderTop: "1px solid #dfd6c7", paddingTop: "14px" }}>
+                                                                                          <b style={{ fontSize: "14px" }}>📦 填寫收件資訊
+                                                                                            <input
+                                                                                              placeholder="收件人姓名（必填）"
+                                                                                              value={customerName}
+                                                                                              onChange={(e) => setCustomerName(e.target.value)}
+                                                                                              style={{ padding: "10px", border: "1px solid #dfd6c7", borderRadius: "6px", fontSize: "13px" }}
+                                                                                              />
+                                                                                            <input
+                                                                                              placeholder="聯絡電話（必填）"
+                                                                                              value={customerPhone}
+                                                                                              onChange={(e) => setCustomerPhone(e.target.value)}
+                                                                                              style={{ padding: "10px", border: "1px solid #dfd6c7", borderRadius: "6px", fontSize: "13px" }}
+                                                                                              />
+                                                                                            <select
+                                                                                              value={deliveryMethod}
+                                                                                              onChange={(e) => setDeliveryMethod(e.target.value)}
+                                                                                              style={{ padding: "10px", border: "1px solid #dfd6c7", borderRadius: "6px", fontSize: "13px", background: "#fff" }}
+                                                                                              >
+                                                                                              7-11 店到店
+                                                                                              全家 店到店
+                                                                                              宅配到府
+                                                                                              面交自取
+
+                                                                                              <input
+                                                                                                placeholder="取貨門市名稱 / 宅配地址（必填）"
+                                                                                                value={deliveryDetail}
+                                                                                                onChange={(e) => setDeliveryDetail(e.target.value)}
+                                                                                                style={{ padding: "10px", border: "1px solid #dfd6c7", borderRadius: "6px", fontSize: "13px" }}
+                                                                                                />
+                                                                                              <input
+                                                                                                placeholder="訂單備註（選填）"
+                                                                                                value={note}
+                                                                                                onChange={(e) => setNote(e.target.value)}
+                                                                                                style={{ padding: "10px", border: "1px solid #dfd6c7", borderRadius: "6px", fontSize: "13px" }}
+                                                                                                />
+                                                                                              <button
+                                                                                                onClick={handleCopyOrder}
+                                                                                                style={{
+                                                                                                  marginTop: "6px",
+                                                                                                  background: "#8c7864",
+                                                                                                  color: "#fff",
+                                                                                                  border: "none",
+                                                                                                  borderRadius: "6px",
+                                                                                                  padding: "14px",
+                                                                                                  fontSize: "14px",
+                                                                                                  fontWeight: 600,
+                                                                                                  cursor: "pointer",
+                                                                                                }}
+                                                                                                >
+                                                                                                📋 一鍵複製完整訂單明細
+                                                                                                {copiedSuccess && (
+                                                                                                  <div style={{ background: "#e6f4ea", color: "#1e7e34", padding: "14px", borderRadius: "6px", fontSize: "13px", textAlign: "center", lineHeight: 1.6, display: "flex", flexDirection: "column", gap: "10px" }}>
+                                                                                                    
+                                                                                                    ✅ 訂單明細已成功複製！
+
+
+                                                                                                    請點擊下方綠色按鈕打開小羊日常 LINE 官方帳號，在聊天室長按「貼上」傳送即可完成訂購。
+
+                                                                                                    <a
+                                                                                                      href={LINE_CHAT_URL}
+                                                                                                      target="_blank"
+                                                                                                      rel="noopener noreferrer"
+                                                                                                      style={{
+                                                                                                        background: "#06C755",
+                                                                                                        color: "#fff",
+                                                                                                        padding: "12px",
+                                                                                                        borderRadius: "6px",
+                                                                                                        fontWeight: 600,
+                                                                                                        textDecoration: "none",
+                                                                                                        display: "block",
+                                                                                                      }}
+                                                                                                      >
+                                                                                                      💬 前往小羊日常 LINE 貼上訂單 →
+
+
+                                                                                                      )}
+
+                                                                                                    </>
+                                                                                                    )}
+
+
+                                                                                                    )}
+                                                                                                    小羊日常 Little Yang Daily
+                                                                                                    追求生活中的美好能量
+                                                                                                    © 2026 Little Yang Daily.
+
+
+                                                                                                    );
+                                                                                                    }
