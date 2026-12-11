@@ -2,15 +2,16 @@
 import { useMemo, useState } from "react";
 import { calcCart } from "@/lib/promo";
 import { supabase } from "@/lib/supabase";
+import { Product } from "@/lib/products";
 
 const LINE_URL = "https://lin.ee";
 const BANK_NAME = "中華郵政 700";
 const BANK_ACCOUNT = "01214040243618";
 const ACCOUNT_NAME = "楊芷琪";
 const fmt = (n: number) => new Intl.NumberFormat("zh-TW").format(Math.round(n));
-type Props = { cart: Record<string, number>; updateQty: (id: string, d: number) => void; open: boolean; setOpen: (v: boolean) => void; user: any; onOpenMember: () => void };
+type Props = { cart: Record<string, number>; updateQty: (id: string, d: number) => void; open: boolean; setOpen: (v: boolean) => void; user: any; onOpenMember: () => void; list: Product[] };
 
-export default function CartDrawer({ cart, updateQty, open, setOpen, user, onOpenMember }: Props) {
+export default function CartDrawer({ cart, updateQty, open, setOpen, user, onOpenMember, list }: Props) {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [method, setMethod] = useState("7-11 店到店");
@@ -18,7 +19,7 @@ export default function CartDrawer({ cart, updateQty, open, setOpen, user, onOpe
   const [note, setNote] = useState("");
   const [brush, setBrush] = useState("小型刷頭");
   const [copied, setCopied] = useState(false);
-  const s = useMemo(() => calcCart(cart, brush), [cart, brush]);
+  const s = useMemo(() => calcCart(cart, brush, list), [cart, brush, list]);
 
   const copyOrder = async () => {
     if (!name.trim() || !phone.trim() || !addr.trim()) return alert("請先填寫「姓名、電話、門市/地址」喔！");
@@ -29,6 +30,7 @@ export default function CartDrawer({ cart, updateQty, open, setOpen, user, onOpe
     if (user) {
       await supabase.from("orders").insert({ user_id: user.id, customer_name: name, customer_phone: phone, delivery_method: method, delivery_address: addr, items_text: lines, gifts_text: s.gifts.join("、"), total_amount: s.grandTotal });
     }
+    for (const { product, qty } of s.items) { await supabase.rpc("deduct_stock", { p_id: product.id, qty }); }
     try { await navigator.clipboard.writeText(text); setCopied(true); } catch { alert("請複製明細：\n\n" + text); }
   };
 
