@@ -18,7 +18,7 @@ export default function HomePage() {
     <main>
       <header className="topbar">
         <a className="brandmark" href="#">
-          <img src="/logo.png.png" alt="小羊日常" style={{ height: "42px", width: "42px", objectFit: "cover", borderRadius: "50%" }} />
+          <img src="/logo.png.png" alt="小羊日常" style={{ height: "54px", width: "54px", objectFit: "cover", borderRadius: "50%" }} />
           <span><b>小羊日常</b><small>Little Yang Daily</small></span>
         </a>
         <nav><a href="#mall">商城</a><a href="#about">品牌故事</a><a href="#member">會員中心</a></nav>
@@ -30,8 +30,8 @@ export default function HomePage() {
           <p>追求生活中的美好能量</p>
           <a className="primary" href="#mall">開始逛逛 <span>→</span></a>
         </div>
-        <div className="hero-art" aria-label="小羊日常品牌主視覺" style={{ display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", boxShadow: "none" }}>
-          <img src="/logo.png.png" alt="小羊日常 Little Yang Daily" style={{ width: "260px", height: "260px", objectFit: "contain", borderRadius: "24px" }} />
+        <div className="hero-art" aria-label="小羊日常品牌主視覺" style={{ display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", boxShadow: "none", height: "auto", minHeight: "340px" }}>
+          <img src="/logo.png.png" alt="小羊日常 Little Yang Daily" style={{ width: "360px", height: "360px", maxWidth: "100%", objectFit: "contain", borderRadius: "24px" }} />
         </div>
       </section>
       <section className="intro" id="about">
