@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { calcCart } from "@/lib/promo";
 
-const LINE_URL = "https://lin.ee";
+const LINE_URL = "https://lin.ee/Uw8wsxO";
 const fmt = (n: number) => new Intl.NumberFormat("zh-TW").format(Math.round(n));
 type Props = { cart: Record<string, number>; updateQty: (id: string, d: number) => void; open: boolean; setOpen: (v: boolean) => void };
 
@@ -20,10 +20,10 @@ export default function CartDrawer({ cart, updateQty, open, setOpen }: Props) {
 
   const copyOrder = async () => {
     if (!name.trim() || !phone.trim() || !addr.trim()) return alert("請先填寫「姓名、電話、門市/地址」喔！");
-    const lines = s.items.map(({ product: p, qty }) => `• [${p.brand}] ${p.name} x${qty} = $${fmt(p.price * qty)}`).join("\n");
-    const giftText = s.gifts.length ? `\n🎁 符合贈品：\n${s.gifts.map((g) => `• ${g}`).join("\n")}` : "";
-    const discText = s.saved > 0 ? `\n✨ 愛康優惠（${s.ikQty}包 ${s.label}）：-$${fmt(s.saved)}` : "";
-    const text = `🐑【小羊日常 Little Yang Daily 訂單】\n----------------\n${lines}\n----------------\n商品原價：$${fmt(s.goodsTotal + s.saved)}${discText}\n折後小計：$${fmt(s.goodsTotal)}\n運費：${s.ship === 0 ? "免運費" : `$${s.ship}`}\n💰 應付總額：$${fmt(s.grandTotal)}${giftText}\n----------------\n📦 收件資料：\n姓名：${name}\n電話：${phone}\n方式：${method}\n地址/門市：${addr}${note ? `\n備註：${note}` : ""}`;
+    const lines = s.items.map(({ product: p, qty }) => `・[${p.brand}] ${p.name} x${qty} = $${fmt(p.price * qty)}`).join("\n");
+    const giftText = s.gifts.length ? `\n【符合贈品】\n${s.gifts.map((g) => `・${g}`).join("\n")}` : "";
+    const discText = s.saved > 0 ? `\n愛康優惠（${s.ikQty}包 ${s.label}）：-$${fmt(s.saved)}` : "";
+    const text = `【小羊日常 Little Yang Daily 訂單明細】\n------------------------\n${lines}\n------------------------\n商品原價：$${fmt(s.goodsTotal + s.saved)}${discText}\n折後小計：$${fmt(s.goodsTotal)}\n運費：${s.ship === 0 ? "免運費" : `$${s.ship}`}\n應付總額：$${fmt(s.grandTotal)}${giftText}\n------------------------\n【收件資料】\n姓名：${name}\n電話：${phone}\n方式：${method}\n地址/門市：${addr}${note ? `\n備註：${note}` : ""}`;
     try { await navigator.clipboard.writeText(text); setCopied(true); }
     catch { alert("請複製以下明細傳送至 LINE：\n\n" + text); }
   };
