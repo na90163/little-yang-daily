@@ -17,7 +17,10 @@ export default function HomePage() {
   return (
     <main>
       <header className="topbar">
-        <a className="brandmark" href="#"><span className="logo">🐑</span><span><b>小羊日常</b><small>Little Yang Daily</small></span></a>
+        <a className="brandmark" href="#">
+          <img src="/logo.png" alt="小羊日常" style={{ height: "42px", width: "auto", objectFit: "contain" }} />
+          <span><b>小羊日常</b><small>Little Yang Daily</small></span>
+        </a>
         <nav><a href="#mall">商城</a><a href="#about">品牌故事</a><a href="#member">會員中心</a></nav>
       </header>
       <section className="hero">
@@ -27,10 +30,8 @@ export default function HomePage() {
           <p>追求生活中的美好能量</p>
           <a className="primary" href="#mall">開始逛逛 <span>→</span></a>
         </div>
-        <div className="hero-art" aria-label="小羊日常品牌主視覺">
-          <div className="sun"></div><div className="leaf leaf-one"></div><div className="leaf leaf-two"></div>
-          <div className="art-note">A little joy<br/>in every day.</div>
-          <div className="art-sheep">🐑</div>
+        <div className="hero-art" aria-label="小羊日常品牌主視覺" style={{ display: "flex", alignItems: "center", justifyContent: "center", background: "#fff" }}>
+          <img src="/logo.png" alt="小羊日常 Little Yang Daily" style={{ maxWidth: "85%", maxHeight: "260px", objectFit: "contain" }} />
         </div>
       </section>
       <section className="intro" id="about">
