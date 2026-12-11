@@ -4,6 +4,9 @@ import { supabase } from "@/lib/supabase";
 
 type Props = { open: boolean; setOpen: (v: boolean) => void; user: any };
 const fmt = (n: number) => new Intl.NumberFormat("zh-TW").format(n);
+const BANK_NAME = "中華郵政 700";
+const BANK_ACCOUNT = "01214040243618";
+const ACCOUNT_NAME = "楊芷琪";
 
 export default function MemberModal({ open, setOpen, user }: Props) {
   const [mode, setMode] = useState<"login" | "signup" | "forgot" | "reset">("login");
@@ -56,6 +59,9 @@ export default function MemberModal({ open, setOpen, user }: Props) {
                 <b>🛒 訂購商品：</b><div style={{ whiteSpace: "pre-line", background: "#f8f5ef", padding: 8, borderRadius: 6, margin: "4px 0 8px" }}>{sel.items_text}</div>
                 {sel.gifts_text && <div style={{ color: "#8c584c", marginBottom: 8 }}>🎁 <b>符合贈品：</b>{sel.gifts_text}</div>}
                 <div style={{ fontSize: 15, fontWeight: "bold", borderTop: "1px solid #eee", paddingTop: 8, marginBottom: 8 }}>💰 應付總額：NT$ {fmt(sel.total_amount)}</div>
+                <div style={{ background: "#f8f5ef", padding: 10, borderRadius: 6, marginBottom: 8, fontSize: 12 }}>
+                  <b style={{ color: "#8c7864" }}>🏦 匯款轉帳資訊：</b><div>銀行：{BANK_NAME}</div><div>帳號：{BANK_ACCOUNT}（戶名：{ACCOUNT_NAME}）</div>
+                </div>
                 <b>📦 收件資訊：</b><div>收件人：{sel.customer_name}（{sel.customer_phone}）</div><div>寄送：{sel.delivery_method}｜{sel.delivery_address}</div>
               </div>
             </div>
