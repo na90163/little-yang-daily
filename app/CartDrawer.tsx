@@ -26,7 +26,7 @@ export default function CartDrawer({ cart, updateQty, open, setOpen, user, onOpe
     const lines = s.items.map(({ product: p, qty }) => `・[${p.brand}] ${p.name} x${qty} = $${fmt(p.price * qty)}`).join("\n");
     const giftText = s.gifts.length ? `\n【符合贈品】\n${s.gifts.map((g) => `・${g}`).join("\n")}` : "";
     const discText = s.saved > 0 ? `\n愛康優惠（${s.ikQty}包 ${s.label}）：-$${fmt(s.saved)}` : "";
-    const text = `【小羊日常 Little Yang Daily 訂單明細】\n----------------\n${lines}\n----------------\n商品原價：$${fmt(s.goodsTotal + s.saved)}${discText}\n折後小計：$${fmt(s.goodsTotal)}\n運費：${s.ship === 0 ? "免運費" : `$${s.ship}`}\n應付總額：$${fmt(s.grandTotal)}${giftText}\n----------------\n【收件資料】\n姓名：${name}\n電話：${phone}\n方式：${method}\n地址/門市：${addr}${note ? `\n備註：${note}` : ""}\n----------------\n【匯款資訊】\n銀行：${BANK_NAME}\n帳號：${BANK_ACCOUNT}\n戶名：${ACCOUNT_NAME}`;
+    const text = `【小羊日常 Little Yang Daily 訂單明細】\n----------------\n${lines}\n----------------\n商品原價：$${fmt(s.goodsTotal + s.saved)}${discText}\n折後小計：$${fmt(s.goodsTotal)}\n運費：${s.ship === 0 ? "免運費" : `$${s.ship}`}\n應付總額：$${fmt(s.grandTotal)}${giftText}\n----------------\n【收件資料】\n姓名：${name}\n電話：${phone}\n方式：${method}\n地址/門市：${addr}${note ? `\n備註：${note}` : ""}\n------------------------\n【匯款資訊】\n銀行：${BANK_NAME}\n帳號：${BANK_ACCOUNT}\n戶名：${ACCOUNT_NAME}`;
     if (user) {
       await supabase.from("orders").insert({ user_id: user.id, customer_name: name, customer_phone: phone, delivery_method: method, delivery_address: addr, items_text: lines, gifts_text: s.gifts.join("、"), total_amount: s.grandTotal });
     }
