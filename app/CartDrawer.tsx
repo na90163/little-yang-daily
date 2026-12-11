@@ -4,10 +4,9 @@ import { useMemo, useState } from "react";
 import { calcCart } from "@/lib/promo";
 
 const LINE_URL = "https://lin.ee";
-// 👇 請把這裡改成你的真實銀行與帳號資訊
-const BANK_NAME = "（請填寫銀行名稱，如：中國信託 822）";
-const BANK_ACCOUNT = "（請填寫你的匯款帳號）";
-const ACCOUNT_NAME = "（請填寫戶名，如：小羊日常）";
+const BANK_NAME = "（中華郵政 700）";
+const BANK_ACCOUNT = "（01214040243618）";
+const ACCOUNT_NAME = "（楊芷琪）";
 
 const fmt = (n: number) => new Intl.NumberFormat("zh-TW").format(Math.round(n));
 type Props = { cart: Record<string, number>; updateQty: (id: string, d: number) => void; open: boolean; setOpen: (v: boolean) => void };
