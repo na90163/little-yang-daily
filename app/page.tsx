@@ -1,16 +1,17 @@
 "use client";
-
 import { useEffect, useMemo, useState } from "react";
-import { products } from "@/lib/products";
+import { products as initProducts, Product } from "@/lib/products";
 import { supabase } from "@/lib/supabase";
 import CartDrawer from "./CartDrawer";
 import MemberModal from "./MemberModal";
 
 const LOGO_URL = "/logo.png";
+const ADMIN_EMAIL = "na90163@gmail.com";
 const brands = ["全部", "愛康", "葡眾", "安麗", "艾多美"];
 const money = (n: number) => new Intl.NumberFormat("zh-TW").format(Math.round(n));
 
 export default function HomePage() {
+  const [list, setList] = useState<Product[]>(initProducts);
   const [brand, setBrand] = useState("全部");
   const [query, setQuery] = useState("");
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -20,20 +21,19 @@ export default function HomePage() {
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setUser(data.user));
-    const { data: sub } = supabase.auth.onAuthStateChange((_, session) => setUser(session?.user || null));
+    const { data: sub } = supabase.auth.onAuthStateChange((_, s) => setUser(s?.user || null));
+    supabase.from("products").select("*").then(({ data }) => { if (data && data.length > 0) setList(data as Product[]); });
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  const visible = useMemo(
-    () => products.filter((p) => p.active && (brand === "全部" || p.brand === brand) && p.name.toLowerCase().includes(query.trim().toLowerCase())),
-    [brand, query]
-  );
-
+  const visible = useMemo(() => list.filter((p) => p.active && (brand === "全部" || p.brand === brand) && p.name.toLowerCase().includes(query.trim().toLowerCase())), [list, brand, query]);
   const totalCount = useMemo(() => Object.values(cart).reduce((sum, n) => sum + n, 0), [cart]);
 
   const updateQty = (id: string, delta: number) => {
     setCart((prev) => {
+      const item = list.find((x) => x.id === id);
       const next = (prev[id] || 0) + delta;
+      if (item && next > item.stock) { alert(`抱歉，此商品目前僅剩 ${item.stock} 件庫存！`); return prev; }
       if (next <= 0) { const copy = { ...prev }; delete copy[id]; return copy; }
       return { ...prev, [id]: next };
     });
@@ -46,13 +46,13 @@ export default function HomePage() {
           <img src={LOGO_URL} alt="小羊日常" style={{ height: 54, width: 54, objectFit: "cover", borderRadius: "50%" }} />
           <span><b>小羊日常</b><small>Little Yang Daily</small></span>
         </a>
-        <nav style={{ alignItems: "center", gap: 14 }}>
-          <a href="#mall">商城</a>
+        <nav style={{ alignItems: "center", gap: 10 }}>
+          {user?.email === ADMIN_EMAIL && <a href="/admin" style={{ background: "#5c4e41", color: "#fff", borderRadius: 20, padding: "7px 12px", fontSize: 12 }}>⚙️ 後台</a>}
           <button onClick={() => setMemberOpen(true)} style={{ background: "#fff", color: "#5c4e41", border: "1px solid #dfd6c7", borderRadius: 20, padding: "7px 12px", fontSize: 12, cursor: "pointer" }}>
-            👤 {user ? "我的訂單" : "會員登入"}
+            👤 {user ? "我的訂單" : "會員"}
           </button>
           <button onClick={() => setCartOpen(true)} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 20, padding: "8px 14px", fontSize: 13, cursor: "pointer" }}>
-            🛒 購物車 ({totalCount})
+            🛒 ({totalCount})
           </button>
         </nav>
       </header>
@@ -69,32 +69,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="promo" style={{ padding: "40px clamp(20px,8vw,110px)", background: "#f8f5ef", borderBottom: "1px solid #dfd6c7" }}>
-        <div style={{ textAlign: "center", marginBottom: 20 }}>
-          <span className="eyebrow">SPECIAL OFFERS</span>
-          <h2 style={{ fontSize: 24, margin: "8px 0" }}>館內優惠與<em>免運指南</em></h2>
-          <p style={{ color: "#8c7864", fontSize: 13, margin: 0 }}>📦 全館四品牌合計滿 <b>NT$ 1,000</b> 免運費（未滿運費 NT$ 60）</p>
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, fontSize: 13, lineHeight: 1.7 }}>
-          <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 16, borderRadius: 8 }}>
-            <b style={{ color: "#8c7864" }}>🌿 葡眾滿額贈（不累加）</b>
-            <div>• 滿 $3,500 送 YaYa 舒緩膏 1 瓶<br />• 滿 $6,000 送 YaYa 舒緩膏 2 瓶</div>
-          </div>
-          <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 16, borderRadius: 8 }}>
-            <b style={{ color: "#8c7864" }}>🪥 艾多美滿額贈</b>
-            <div>• 滿 $1,000 送牙刷 1 支（大小頭可選）<br />• 滿 $2,000 加送蜂膠牙膏 200g 1 條（皆送）</div>
-          </div>
-          <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 16, borderRadius: 8 }}>
-            <b style={{ color: "#8c7864" }}>🎁 安麗獨家累贈</b>
-            <div>• 每滿 $1,000 送愛康護墊 1 包（20片）<br />• 滿 $2,000 送 2 包，買越多送越多！</div>
-          </div>
-          <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 16, borderRadius: 8 }}>
-            <b style={{ color: "#8c7864" }}>🌸 愛康多件折扣</b>
-            <div style={{ fontSize: 12 }}>13～15包 <b>9折</b>｜16～24包 <b>85折</b><br />25～35包 <b>8折</b>｜36～112包 <b>75折</b><br />113～299包 <b>7折</b>｜300包以上 <b>65折</b></div>
-          </div>
-        </div>
-      </section>
-
       <section className="mall" id="mall">
         <div className="section-head">
           <div><span className="eyebrow">SHOP BY BRAND</span><h2>探索品牌商城</h2></div>
@@ -105,15 +79,16 @@ export default function HomePage() {
         <div className="product-grid">
           {visible.map((p) => {
             const q = cart[p.id] || 0;
+            const outOfStock = p.stock <= 0;
             return (
-              <article className="product-card" key={p.id} style={{ display: "flex", flexDirection: "column" }}>
+              <article className="product-card" key={p.id} style={{ display: "flex", flexDirection: "column", opacity: outOfStock ? 0.65 : 1 }}>
                 <div className="product-image"><span>{p.brand}</span><div>小羊日常</div></div>
                 <div className="product-info" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-                  <small>{p.category}</small>
+                  <small>{p.category} · 剩 {p.stock} 件</small>
                   <h3>{p.name}</h3>
                   <div style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
                     <b>NT$ {money(p.price)}</b>
-                    {q === 0 ? (
+                    {outOfStock ? <span style={{ fontSize: 12, color: "#968778", fontWeight: 600 }}>已售完</span> : q === 0 ? (
                       <button onClick={() => updateQty(p.id, 1)} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 4, padding: "6px 12px", fontSize: 12, cursor: "pointer" }}>+ 加入</button>
                     ) : (
                       <div style={{ display: "flex", alignItems: "center", gap: 8, background: "#ebe3d5", borderRadius: 4, padding: "3px 8px" }}>
@@ -130,7 +105,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <CartDrawer cart={cart} updateQty={updateQty} open={cartOpen} setOpen={setCartOpen} user={user} onOpenMember={() => setMemberOpen(true)} />
+      <CartDrawer cart={cart} updateQty={updateQty} open={cartOpen} setOpen={setCartOpen} user={user} onOpenMember={() => setMemberOpen(true)} list={list} />
       <MemberModal open={memberOpen} setOpen={setMemberOpen} user={user} />
 
       <footer>
