@@ -1,11 +1,11 @@
-import { products, Product } from "./products";
+import { Product } from "./products";
 
-export function calcCart(cart: Record<string, number>, brush: string) {
+export function calcCart(cart: Record<string, number>, brush: string, list: Product[]) {
   const items: { product: Product; qty: number }[] = [];
   let count = 0, pz = 0, am = 0, at = 0, ikOrig = 0, ikQty = 0;
 
   Object.entries(cart).forEach(([id, qty]) => {
-    const p = products.find((x) => x.id === id);
+    const p = list.find((x) => x.id === id);
     if (!p || qty <= 0) return;
     items.push({ product: p, qty });
     count += qty;
