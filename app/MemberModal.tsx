@@ -12,6 +12,8 @@ export default function MemberModal({ open, setOpen, user }: Props) {
   const [mode, setMode] = useState<"login" | "signup" | "forgot" | "reset">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [phone, setPhone] = useState("");
   const [msg, setMsg] = useState("");
   const [loading, setLoading] = useState(false);
   const [orders, setOrders] = useState<any[]>([]);
@@ -34,7 +36,10 @@ export default function MemberModal({ open, setOpen, user }: Props) {
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault(); setLoading(true); setMsg("");
     if (mode === "login") { const { error } = await supabase.auth.signInWithPassword({ email, password }); setMsg(error ? "登入失敗：" + error.message : "登入成功！"); }
-    else if (mode === "signup") { const { error } = await supabase.auth.signUp({ email, password }); setMsg(error ? "註冊失敗：" + error.message : "註冊成功！已自動登入。"); }
+    else if (mode === "signup") {
+      const { error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName.trim(), phone: phone.trim() } } });
+      setMsg(error ? "註冊失敗：" + error.message : "註冊成功！已自動登入。");
+    }
     else if (mode === "forgot") { const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin }); setMsg(error ? "發送失敗：" + error.message : "重設密碼信已寄出！"); }
     else if (mode === "reset") { const { error } = await supabase.auth.updateUser({ password }); setMsg(error ? "更新失敗：" + error.message : "密碼已更新！"); }
     setLoading(false);
@@ -59,9 +64,7 @@ export default function MemberModal({ open, setOpen, user }: Props) {
                 <b>🛒 訂購商品：</b><div style={{ whiteSpace: "pre-line", background: "#f8f5ef", padding: 8, borderRadius: 6, margin: "4px 0 8px" }}>{sel.items_text}</div>
                 {sel.gifts_text && <div style={{ color: "#8c584c", marginBottom: 8 }}>🎁 <b>符合贈品：</b>{sel.gifts_text}</div>}
                 <div style={{ fontSize: 15, fontWeight: "bold", borderTop: "1px solid #eee", paddingTop: 8, marginBottom: 8 }}>💰 應付總額：NT$ {fmt(sel.total_amount)}</div>
-                <div style={{ background: "#f8f5ef", padding: 10, borderRadius: 6, marginBottom: 8, fontSize: 12 }}>
-                  <b style={{ color: "#8c7864" }}>🏦 匯款轉帳資訊：</b><div>銀行：{BANK_NAME}</div><div>帳號：{BANK_ACCOUNT}（戶名：{ACCOUNT_NAME}）</div>
-                </div>
+                <div style={{ background: "#f8f5ef", padding: 10, borderRadius: 6, marginBottom: 8, fontSize: 12 }}><b style={{ color: "#8c7864" }}>🏦 匯款轉帳資訊：</b><div>銀行：{BANK_NAME}</div><div>帳號：{BANK_ACCOUNT}（戶名：{ACCOUNT_NAME}）</div></div>
                 <b>📦 收件資訊：</b><div>收件人：{sel.customer_name}（{sel.customer_phone}）</div><div>寄送：{sel.delivery_method}｜{sel.delivery_address}</div>
               </div>
             </div>
@@ -87,6 +90,7 @@ export default function MemberModal({ open, setOpen, user }: Props) {
               <button type="button" onClick={() => { setMode("login"); setMsg(""); }} style={{ flex: 1, padding: 8, borderRadius: 6, border: "1px solid #dfd6c7", background: mode === "login" ? "#8c7864" : "#fff", color: mode === "login" ? "#fff" : "#5c4e41", cursor: "pointer" }}>會員登入</button>
               <button type="button" onClick={() => { setMode("signup"); setMsg(""); }} style={{ flex: 1, padding: 8, borderRadius: 6, border: "1px solid #dfd6c7", background: mode === "signup" ? "#8c7864" : "#fff", color: mode === "signup" ? "#fff" : "#5c4e41", cursor: "pointer" }}>註冊新帳號</button>
             </div>
+            {mode === "signup" && <><input type="text" required placeholder="請輸入真實姓名" value={fullName} onChange={(e) => setFullName(e.target.value)} style={inp} /><input type="tel" required placeholder="請輸入聯絡電話" value={phone} onChange={(e) => setPhone(e.target.value)} style={inp} /></>}
             {mode !== "reset" && <input type="email" required placeholder="請輸入 Email 信箱" value={email} onChange={(e) => setEmail(e.target.value)} style={inp} />}
             {mode !== "forgot" && <input type="password" required minLength={6} placeholder={mode === "reset" ? "請輸入新密碼（至少6碼）" : "請輸入密碼（至少6碼）"} value={password} onChange={(e) => setPassword(e.target.value)} style={inp} />}
             <button type="submit" disabled={loading} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 6, padding: 12, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>{loading ? "處理中..." : mode === "login" ? "登入會員" : mode === "signup" ? "立即註冊" : mode === "forgot" ? "寄送重設密碼信" : "確認修改密碼"}</button>
