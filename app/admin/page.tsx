@@ -39,7 +39,8 @@ export default function AdminPage() {
 
   const uploadImg = async (id: string, file?: File) => {
     if (!file) return;
-    const path = `${id}-${Date.now()}`;
+    const ext = file.name.split(".").pop() || "jpg";
+    const path = `img-${Date.now()}.${ext}`;
     const { error } = await supabase.storage.from("product-images").upload(path, file, { upsert: true });
     if (error) return alert("上傳失敗：" + error.message);
     const { data } = supabase.storage.from("product-images").getPublicUrl(path);
