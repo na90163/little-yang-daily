@@ -88,6 +88,7 @@ export default function AdminPage() {
                 <span>$</span><input type="number" defaultValue={p.price} onBlur={(e) => updateProduct(p.id, "price", Number(e.target.value))} style={{ width: 62, padding: 6, border: "1px solid #dfd6c7", borderRadius: 4 }} />
                 <span>庫存</span><input type="number" defaultValue={p.stock} onBlur={(e) => updateProduct(p.id, "stock", Number(e.target.value))} style={{ width: 52, padding: 6, border: "1px solid #dfd6c7", borderRadius: 4 }} />
                 <label style={{ background: "#ebe3d5", padding: "6px 10px", borderRadius: 4, cursor: "pointer", fontWeight: 600 }}>📷 換圖<input type="file" accept="image/*" onChange={(e) => uploadImg(p.id, e.target.files?.[0])} style={{ display: "none" }} /></label>
+                {p.image && <button onClick={() => updateProduct(p.id, "image", null)} style={{ background: "#fff5f2", color: "#8c584c", border: "1px solid #edd6cb", padding: "6px 8px", borderRadius: 4, cursor: "pointer" }}>🗑️ 刪圖</button>}
               </div>
             </div>
           ))}
