@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase";
 import CartDrawer from "./CartDrawer";
 import MemberModal from "./MemberModal";
 
-const LOGO_URL = "/logo.png";
+const LOGO_URL = "/logo.png.png";
 const ADMIN_EMAIL = "na90163@gmail.com";
 const brands = ["全部", "愛康", "葡眾", "安麗", "艾多美"];
 const money = (n: number) => new Intl.NumberFormat("zh-TW").format(Math.round(n));
@@ -48,12 +48,8 @@ export default function HomePage() {
         </a>
         <nav style={{ alignItems: "center", gap: 10 }}>
           {user?.email === ADMIN_EMAIL && <a href="/admin" style={{ background: "#5c4e41", color: "#fff", borderRadius: 20, padding: "7px 12px", fontSize: 12 }}>⚙️ 後台</a>}
-          <button onClick={() => setMemberOpen(true)} style={{ background: "#fff", color: "#5c4e41", border: "1px solid #dfd6c7", borderRadius: 20, padding: "7px 12px", fontSize: 12, cursor: "pointer" }}>
-            👤 {user ? "我的訂單" : "會員"}
-          </button>
-          <button onClick={() => setCartOpen(true)} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 20, padding: "8px 14px", fontSize: 13, cursor: "pointer" }}>
-            🛒 ({totalCount})
-          </button>
+          <button onClick={() => setMemberOpen(true)} style={{ background: "#fff", color: "#5c4e41", border: "1px solid #dfd6c7", borderRadius: 20, padding: "7px 12px", fontSize: 12, cursor: "pointer" }}>👤 {user ? "我的訂單" : "會員"}</button>
+          <button onClick={() => setCartOpen(true)} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 20, padding: "8px 14px", fontSize: 13, cursor: "pointer" }}>🛒 ({totalCount})</button>
         </nav>
       </header>
 
@@ -70,19 +66,20 @@ export default function HomePage() {
       </section>
 
       <section className="mall" id="mall">
-        <div className="section-head">
-          <div><span className="eyebrow">SHOP BY BRAND</span><h2>探索品牌商城</h2></div>
-          <span className="count">共 {visible.length} 項商品</span>
-        </div>
+        <div className="section-head"><div><span className="eyebrow">SHOP BY BRAND</span><h2>探索品牌商城</h2></div><span className="count">共 {visible.length} 項商品</span></div>
         <div className="brand-tabs">{brands.map((b) => <button key={b} className={brand === b ? "selected" : ""} onClick={() => setBrand(b)}>{b}</button>)}</div>
         <div className="search"><span>⌕</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="搜尋商品名稱…" /></div>
         <div className="product-grid">
           {visible.map((p) => {
             const q = cart[p.id] || 0;
             const outOfStock = p.stock <= 0;
+            const hasRealImg = p.image && !p.image.includes("placeholder");
             return (
               <article className="product-card" key={p.id} style={{ display: "flex", flexDirection: "column", opacity: outOfStock ? 0.65 : 1 }}>
-                <div className="product-image"><span>{p.brand}</span><div>小羊日常</div></div>
+                <div className="product-image" style={{ overflow: "hidden" }}>
+                  <span>{p.brand}</span>
+                  {hasRealImg ? <img src={p.image} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <div>小羊日常</div>}
+                </div>
                 <div className="product-info" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
                   <small>{p.category} · 剩 {p.stock} 件</small>
                   <h3>{p.name}</h3>
@@ -108,11 +105,7 @@ export default function HomePage() {
       <CartDrawer cart={cart} updateQty={updateQty} open={cartOpen} setOpen={setCartOpen} user={user} onOpenMember={() => setMemberOpen(true)} list={list} />
       <MemberModal open={memberOpen} setOpen={setMemberOpen} user={user} />
 
-      <footer>
-        <b>小羊日常 Little Yang Daily</b>
-        <span>追求生活中的美好能量</span>
-        <small>© 2026 Little Yang Daily.</small>
-      </footer>
+      <footer><b>小羊日常 Little Yang Daily</b><span>追求生活中的美好能量</span><small>© 2026 Little Yang Daily.</small></footer>
     </main>
   );
 }
