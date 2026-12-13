@@ -545,7 +545,24 @@ export default function AdminPage() {
                     }}
                   />
                 </div>
-                <div style={{ fontWeight: 600 }}>{p.name}</div>
+                  <input
+                  defaultValue={p.name || ""}
+                  placeholder="商品名稱"
+                  onBlur={(e) => {
+                    const val = e.target.value.trim();
+                    if (val && val !== p.name) upProd(p.id, "name", val);
+                  }}
+                  style={{
+                    fontWeight: 600,
+                    fontSize: 13,
+                    color: "#333",
+                    border: "1px dashed #dfd6c7",
+                    borderRadius: 4,
+                    padding: "3px 6px",
+                    width: "100%",
+                    boxSizing: "border-box",
+                  }}
+                />
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12 }}>
                 <span>$</span>
