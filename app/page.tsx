@@ -11,18 +11,19 @@ const brands = ["全部", "愛康", "葡眾", "安麗", "艾多美"];
 const money = (n: number) => new Intl.NumberFormat("zh-TW").format(Math.round(n));
 
 export default function HomePage() {
-  const [list, setList] = useState<Product[]>(initProducts);
+  const [list, setList] = useState<any[]>(initProducts);
   const [brand, setBrand] = useState("全部");
   const [query, setQuery] = useState("");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [memberOpen, setMemberOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
+  const [selectedProd, setSelectedProd] = useState<any>(null);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setUser(data.user));
     const { data: sub } = supabase.auth.onAuthStateChange((_, s) => setUser(s?.user || null));
-    supabase.from("products").select("*").then(({ data }) => { if (data && data.length > 0) setList(data as Product[]); });
+    supabase.from("products").select("*").then(({ data }) => { if (data && data.length > 0) setList(data); });
     return () => sub.subscription.unsubscribe();
   }, []);
 
@@ -65,7 +66,7 @@ export default function HomePage() {
         </div>
       </section>
 
-            <section id="promo" style={{ padding: "40px clamp(20px,8vw,110px)", background: "#f8f5ef", borderBottom: "1px solid #dfd6c7" }}>
+      <section id="promo" style={{ padding: "40px clamp(20px,8vw,110px)", background: "#f8f5ef", borderBottom: "1px solid #dfd6c7" }}>
         <div style={{ textAlign: "center", marginBottom: 20 }}>
           <span className="eyebrow">SPECIAL OFFERS</span>
           <h2 style={{ fontSize: 24, margin: "8px 0" }}>館內優惠與<em>免運指南</em></h2>
@@ -90,7 +91,6 @@ export default function HomePage() {
           </div>
         </div>
       </section>
-      
       <section className="mall" id="mall">
         <div className="section-head"><div><span className="eyebrow">SHOP BY BRAND</span><h2>探索品牌商城</h2></div><span className="count">共 {visible.length} 項商品</span></div>
         <div className="brand-tabs">{brands.map((b) => <button key={b} className={brand === b ? "selected" : ""} onClick={() => setBrand(b)}>{b}</button>)}</div>
@@ -102,13 +102,13 @@ export default function HomePage() {
             const hasRealImg = p.image && !p.image.includes("placeholder");
             return (
               <article className="product-card" key={p.id} style={{ display: "flex", flexDirection: "column", opacity: outOfStock ? 0.65 : 1 }}>
-                <div className="product-image" style={{ overflow: "hidden" }}>
+                <div onClick={() => setSelectedProd(p)} className="product-image" style={{ overflow: "hidden", cursor: "pointer" }} title="點擊查看商品詳情">
                   <span>{p.brand}</span>
                   {hasRealImg ? <img src={p.image} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <div>小羊日常</div>}
                 </div>
                 <div className="product-info" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
                   <small>{p.category} · 剩 {p.stock} 件</small>
-                  <h3>{p.name}</h3>
+                  <h3 onClick={() => setSelectedProd(p)} style={{ cursor: "pointer" }} title="點擊查看商品詳情">{p.name}</h3>
                   <div style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
                     <b>NT$ {money(p.price)}</b>
                     {outOfStock ? <span style={{ fontSize: 12, color: "#968778", fontWeight: 600 }}>已售完</span> : q === 0 ? (
@@ -128,10 +128,49 @@ export default function HomePage() {
         </div>
       </section>
 
-      <CartDrawer cart={cart} updateQty={updateQty} open={cartOpen} setOpen={setCartOpen} user={user} onOpenMember={() => setMemberOpen(true)} list={list} />
+      {selectedProd && (
+        <div onClick={() => setSelectedProd(null)} style={{ position: "fixed", inset: 0, background: "rgba(45,36,28,0.55)", zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+          <div onClick={(e) => e.stopPropagation()} style={{ background: "#fff", borderRadius: 12, maxWidth: 520, width: "100%", maxHeight: "88vh", overflowY: "auto", padding: 20, position: "relative", boxShadow: "0 12px 32px rgba(0,0,0,0.2)", fontFamily: "sans-serif" }}>
+            <button onClick={() => setSelectedProd(null)} style={{ position: "sticky", top: 0, float: "right", background: "#ebe3d5", border: 0, borderRadius: "50%", width: 30, height: 30, fontSize: 15, cursor: "pointer", color: "#5c4e41", fontWeight: "bold" }}>✕</button>
+            <div style={{ fontSize: 12, color: "#8c7864", marginBottom: 4 }}>{selectedProd.brand} · {selectedProd.category}</div>
+            <h3 style={{ margin: "0 0 12px", fontSize: 20, color: "#3d332a", paddingRight: 32 }}>{selectedProd.name}</h3>
+            {selectedProd.image && !selectedProd.image.includes("placeholder") && (
+              <img src={selectedProd.image} alt={selectedProd.name} style={{ width: "100%", maxHeight: 280, objectFit: "contain", borderRadius: 8, background: "#faf7f2", marginBottom: 14 }} />
+            )}
+            <div style={{ background: "#f8f5ef", padding: 14, borderRadius: 8, fontSize: 14, lineHeight: 1.7, color: "#4a3f35", whiteSpace: "pre-line", marginBottom: 14 }}>
+              {selectedProd.description || "尚無詳細文字說明，歡迎點擊下方加入購物車或洽詢客服。"}
+            </div>
+            {selectedProd.detail_image && (
+              <img src={selectedProd.detail_image} alt="商品詳情圖" style={{ width: "100%", borderRadius: 8, marginBottom: 14, display: "block" }} />
+            )}
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #dfd6c7", paddingTop: 14 }}>
+              <div>
+                <b style={{ fontSize: 18, color: "#3d332a" }}>NT$ {money(selectedProd.price)}</b>
+                <small style={{ display: "block", color: "#8c7864", fontSize: 12 }}>庫存剩餘：{selectedProd.stock} 件</small>
+              </div>
+              {selectedProd.stock <= 0 ? (
+                <span style={{ fontSize: 13, color: "#968778", fontWeight: 600 }}>已售完</span>
+              ) : (cart[selectedProd.id] || 0) === 0 ? (
+                <button onClick={() => updateQty(selectedProd.id, 1)} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 6, padding: "10px 20px", fontSize: 14, fontWeight: 600, cursor: "pointer" }}>+ 加入購物車</button>
+              ) : (
+                <div style={{ display: "flex", alignItems: "center", gap: 12, background: "#ebe3d5", borderRadius: 6, padding: "6px 14px" }}>
+                  <button onClick={() => updateQty(selectedProd.id, -1)} style={{ border: 0, background: "none", cursor: "pointer", fontWeight: "bold", fontSize: 16 }}>-</button>
+                  <span style={{ fontSize: 15, fontWeight: 600 }}>{cart[selectedProd.id]}</span>
+                  <button onClick={() => updateQty(selectedProd.id, 1)} style={{ border: 0, background: "none", cursor: "pointer", fontWeight: "bold", fontSize: 16 }}>+</button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      <CartDrawer cart={cart} updateQty={updateQty} open={cartOpen} setOpen={setCartOpen} list={list} setCart={setCart} user={user} />
       <MemberModal open={memberOpen} setOpen={setMemberOpen} user={user} />
 
-      <footer><b>小羊日常 Little Yang Daily</b><span>追求生活中的美好能量</span><small>© 2026 Little Yang Daily.</small></footer>
+      <footer className="footer">
+        <div><b>小羊日常 Little Yang Daily</b><p>追求生活中的美好能量</p></div>
+        <small>© 2026 Little Yang Daily.</small>
+      </footer>
     </main>
   );
 }
