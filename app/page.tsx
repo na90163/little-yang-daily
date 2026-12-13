@@ -53,15 +53,14 @@ export default function HomePage() {
           <button onClick={() => setCartOpen(true)} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 20, padding: "8px 14px", fontSize: 13, cursor: "pointer" }}>🛒 ({totalCount})</button>
         </nav>
       </header>
-
-           <section className="hero" style={{ minHeight: "auto", paddingTop: 28, paddingBottom: 28 }}>
+            <section className="hero" style={{ minHeight: "auto", paddingTop: 28, paddingBottom: 28 }}>
         <div className="hero-copy">
           <span className="eyebrow">LITTLE YANG DAILY</span>
           <h1>把日常過成<br /><em>喜歡的模樣。</em></h1>
           <p>追求生活中的美好能量</p>
           <a className="primary" href="#mall">開始逛逛 <span>→</span></a>
         </div>
-        <div className="hero-art" style={{ display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", boxShadow: "none", height: "auto", minHeight: "auto" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
           <img src={LOGO_URL} alt="小羊日常" style={{ width: 540, height: 540, maxWidth: "100%", objectFit: "contain", mixBlendMode: "multiply" }} />
         </div>
       </section>
