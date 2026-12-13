@@ -65,7 +65,7 @@ export default function HomePage() {
           <button onClick={() => setCartOpen(true)} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 20, padding: "8px 14px", fontSize: 13, cursor: "pointer" }}>🛒 ({totalCount})</button>
         </nav>
       </header>
-            <section className="hero" style={{ minHeight: "auto", paddingTop: 10, paddingBottom: 10 }}>
+            <section className="hero" style={{ minHeight: "auto", paddingTop: 8, paddingBottom: 8 }}>
         <div className="hero-copy">
           <span className="eyebrow">LITTLE YANG DAILY</span>
           <h1>把日常過成<br /><em>喜歡的模樣。</em></h1>
