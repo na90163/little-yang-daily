@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { products as initProducts, Product } from "@/lib/products";
+import { products as initProducts } from "@/lib/products";
 import { supabase } from "@/lib/supabase";
 import CartDrawer from "./CartDrawer";
 import MemberModal from "./MemberModal";
@@ -53,81 +53,13 @@ export default function HomePage() {
           <button onClick={() => setCartOpen(true)} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 20, padding: "8px 14px", fontSize: 13, cursor: "pointer" }}>🛒 ({totalCount})</button>
         </nav>
       </header>
+{/* 1. 在商品圖片外層補上 onClick 觸發彈窗 */}
+<div onClick={() => setSelectedProd(p)} className="product-image" style={{ overflow: "hidden", cursor: "pointer" }}>
+  {/* 原本的圖片內容 */}
+</div>
 
-      <section className="hero">
-        <div className="hero-copy">
-          <span className="eyebrow">LITTLE YANG DAILY</span>
-          <h1>把日常過成<br /><em>喜歡的模樣。</em></h1>
-          <p>追求生活中的美好能量</p>
-          <a className="primary" href="#mall">開始逛逛 <span>→</span></a>
-        </div>
-        <div className="hero-art" style={{ display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", boxShadow: "none", height: "auto", minHeight: 340 }}>
-          <img src={LOGO_URL} alt="小羊日常" style={{ width: 360, height: 360, maxWidth: "100%", objectFit: "contain", borderRadius: 24 }} />
-        </div>
-      </section>
-
-      <section id="promo" style={{ padding: "40px clamp(20px,8vw,110px)", background: "#f8f5ef", borderBottom: "1px solid #dfd6c7" }}>
-        <div style={{ textAlign: "center", marginBottom: 20 }}>
-          <span className="eyebrow">SPECIAL OFFERS</span>
-          <h2 style={{ fontSize: 24, margin: "8px 0" }}>館內優惠與<em>免運指南</em></h2>
-          <p style={{ color: "#8c7864", fontSize: 13, margin: 0 }}>📦 全館四品牌合計滿 <b>NT$ 1,000</b> 免運費（未滿運費 NT$ 60）</p>
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, fontSize: 13, lineHeight: 1.7 }}>
-          <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 16, borderRadius: 8 }}>
-            <b style={{ color: "#8c7864" }}>🌿 葡眾滿額贈（不累加）</b>
-            <div>• 滿 $3,500 送 YaYa 舒緩膏 1 瓶<br />• 滿 $6,000 送 YaYa 舒緩膏 2 瓶</div>
-          </div>
-          <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 16, borderRadius: 8 }}>
-            <b style={{ color: "#8c7864" }}>🪥 艾多美滿額贈</b>
-            <div>• 滿 $1,000 送牙刷 1 支（大小頭可選）<br />• 滿 $2,000 加送蜂膠牙膏 200g 1 條（皆送）</div>
-          </div>
-          <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 16, borderRadius: 8 }}>
-            <b style={{ color: "#8c7864" }}>🎁 安麗獨家累贈</b>
-            <div>• 每滿 $1,000 送愛康護墊 1 包（20片）<br />• 滿 $2,000 送 2 包，買越多送越多！</div>
-          </div>
-          <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 16, borderRadius: 8 }}>
-            <b style={{ color: "#8c7864" }}>🌸 愛康多件折扣</b>
-            <div style={{ fontSize: 12 }}>13～15包 <b>9折</b>｜16～24包 <b>85折</b><br />25～35包 <b>8折</b>｜36～112包 <b>75折</b><br />113～299包 <b>7折</b>｜300包以上 <b>65折</b></div>
-          </div>
-        </div>
-      </section>
-      <section className="mall" id="mall">
-        <div className="section-head"><div><span className="eyebrow">SHOP BY BRAND</span><h2>探索品牌商城</h2></div><span className="count">共 {visible.length} 項商品</span></div>
-        <div className="brand-tabs">{brands.map((b) => <button key={b} className={brand === b ? "selected" : ""} onClick={() => setBrand(b)}>{b}</button>)}</div>
-        <div className="search"><span>⌕</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="搜尋商品名稱…" /></div>
-        <div className="product-grid">
-          {visible.map((p) => {
-            const q = cart[p.id] || 0;
-            const outOfStock = p.stock <= 0;
-            const hasRealImg = p.image && !p.image.includes("placeholder");
-            return (
-              <article className="product-card" key={p.id} style={{ display: "flex", flexDirection: "column", opacity: outOfStock ? 0.65 : 1 }}>
-                <div onClick={() => setSelectedProd(p)} className="product-image" style={{ overflow: "hidden", cursor: "pointer" }} title="點擊查看商品詳情">
-                  <span>{p.brand}</span>
-                  {hasRealImg ? <img src={p.image} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <div>小羊日常</div>}
-                </div>
-                <div className="product-info" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-                  <small>{p.category} · 剩 {p.stock} 件</small>
-                  <h3 onClick={() => setSelectedProd(p)} style={{ cursor: "pointer" }} title="點擊查看商品詳情">{p.name}</h3>
-                  <div style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
-                    <b>NT$ {money(p.price)}</b>
-                    {outOfStock ? <span style={{ fontSize: 12, color: "#968778", fontWeight: 600 }}>已售完</span> : q === 0 ? (
-                      <button onClick={() => updateQty(p.id, 1)} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 4, padding: "6px 12px", fontSize: 12, cursor: "pointer" }}>+ 加入</button>
-                    ) : (
-                      <div style={{ display: "flex", alignItems: "center", gap: 8, background: "#ebe3d5", borderRadius: 4, padding: "3px 8px" }}>
-                        <button onClick={() => updateQty(p.id, -1)} style={{ border: 0, background: "none", cursor: "pointer", fontWeight: "bold" }}>-</button>
-                        <span style={{ fontSize: 13, fontWeight: 600 }}>{q}</span>
-                        <button onClick={() => updateQty(p.id, 1)} style={{ border: 0, background: "none", cursor: "pointer", fontWeight: "bold" }}>+</button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </article>
-            );
-          })}
-        </div>
-      </section>
-
+{/* 2. 在商品標題補上 onClick 觸發彈窗 */}
+<h3 onClick={() => setSelectedProd(p)} style={{ cursor: "pointer" }}>{p.name}</h3>
       {selectedProd && (
         <div onClick={() => setSelectedProd(null)} style={{ position: "fixed", inset: 0, background: "rgba(45,36,28,0.55)", zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
           <div onClick={(e) => e.stopPropagation()} style={{ background: "#fff", borderRadius: 12, maxWidth: 520, width: "100%", maxHeight: "88vh", overflowY: "auto", padding: 20, position: "relative", boxShadow: "0 12px 32px rgba(0,0,0,0.2)", fontFamily: "sans-serif" }}>
@@ -164,7 +96,7 @@ export default function HomePage() {
         </div>
       )}
 
-      <CartDrawer cart={cart} updateQty={updateQty} open={cartOpen} setOpen={setCartOpen} list={list} setCart={setCart} user={user} />
+      <CartDrawer cart={cart} updateQty={updateQty} open={cartOpen} setOpen={setCartOpen} user={user} onOpenMember={() => setMemberOpen(true)} list={list} />
       <MemberModal open={memberOpen} setOpen={setMemberOpen} user={user} />
 
       <footer className="footer">
