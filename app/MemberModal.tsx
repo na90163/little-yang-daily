@@ -19,30 +19,35 @@ export default function MemberModal({ open, setOpen, user }: Props) {
   const [orders, setOrders] = useState<any[]>([]);
   const [sel, setSel] = useState<any>(null);
 
+  const loadOrders = () => {
+    supabase.from("orders").select("*").order("created_at", { ascending: false }).then(({ data }) => { if (data) setOrders(data); });
+  };
+
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((ev) => { if (ev === "PASSWORD_RECOVERY") { setMode("reset"); setOpen(true); } });
     return () => sub.subscription.unsubscribe();
   }, [setOpen]);
 
-  useEffect(() => {
-    if (open && user) {
-      setSel(null);
-      supabase.from("orders").select("*").order("created_at", { ascending: false }).then(({ data }) => { if (data) setOrders(data); });
-    }
-  }, [open, user]);
+  useEffect(() => { if (open && user) { setSel(null); loadOrders(); } }, [open, user]);
 
   if (!open) return null;
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault(); setLoading(true); setMsg("");
-    if (mode === "login") { const { error } = await supabase.auth.signInWithPassword({ email, password }); setMsg(error ? "登入失敗：" + error.message : "登入成功！"); }
-    else if (mode === "signup") {
-      const { error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName.trim(), phone: phone.trim() } } });
-      setMsg(error ? "註冊失敗：" + error.message : "註冊成功！已自動登入。");
-    }
+    if (mode === "login") { const { error } = await supabase.auth.signInWithPassword({ email, password }); if (error) setMsg("登入失敗：" + error.message); else setOpen(false); }
+    else if (mode === "signup") { const { error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName.trim(), phone: phone.trim() } } }); if (error) setMsg("註冊失敗：" + error.message); else setOpen(false); }
     else if (mode === "forgot") { const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin }); setMsg(error ? "發送失敗：" + error.message : "重設密碼信已寄出！"); }
-    else if (mode === "reset") { const { error } = await supabase.auth.updateUser({ password }); setMsg(error ? "更新失敗：" + error.message : "密碼已更新！"); }
+    else if (mode === "reset") { const { error } = await supabase.auth.updateUser({ password }); if (error) setMsg("更新失敗：" + error.message); else { setMsg("密碼已更新！"); setMode("login"); } }
     setLoading(false);
+  };
+
+  const cancelOrder = async (o: any) => {
+    if (!confirm("確定要申請取消這筆訂單嗎？（若已匯款請同步聯繫 LINE 客服退款）")) return;
+    const { error } = await supabase.from("orders").update({ status: "⚠️ 申請取消中" }).eq("id", o.id);
+    if (error) return alert("申請失敗：" + error.message);
+    alert("已送出取消申請！我們將於確認後為您處理。");
+    setSel({ ...o, status: "⚠️ 申請取消中" });
+    loadOrders();
   };
 
   const inp = { padding: 10, border: "1px solid #dfd6c7", borderRadius: 6, fontSize: 13, width: "100%" };
@@ -50,10 +55,7 @@ export default function MemberModal({ open, setOpen, user }: Props) {
   return (
     <div onClick={() => setOpen(false)} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.45)", zIndex: 70, display: "grid", placeItems: "center", padding: 16 }}>
       <div onClick={(e) => e.stopPropagation()} style={{ width: "100%", maxWidth: 460, maxHeight: "88vh", overflowY: "auto", background: "#fcfaf6", borderRadius: 12, padding: 22, display: "flex", flexDirection: "column", gap: 14 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #dfd6c7", paddingBottom: 10 }}>
-          <b style={{ fontSize: 18 }}>🐑 小羊日常會員中心</b>
-          <button onClick={() => setOpen(false)} style={{ background: "none", border: 0, fontSize: 20, cursor: "pointer" }}>✕</button>
-        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #dfd6c7", paddingBottom: 10 }}><b style={{ fontSize: 18 }}>🐑 小羊日常會員中心</b><button onClick={() => setOpen(false)} style={{ background: "none", border: 0, fontSize: 20, cursor: "pointer" }}>✕</button></div>
         {user && mode !== "reset" ? (
           sel ? (
             <div style={{ display: "flex", flexDirection: "column", gap: 10, fontSize: 13, lineHeight: 1.6 }}>
@@ -66,14 +68,12 @@ export default function MemberModal({ open, setOpen, user }: Props) {
                 <div style={{ fontSize: 15, fontWeight: "bold", borderTop: "1px solid #eee", paddingTop: 8, marginBottom: 8 }}>💰 應付總額：NT$ {fmt(sel.total_amount)}</div>
                 <div style={{ background: "#f8f5ef", padding: 10, borderRadius: 6, marginBottom: 8, fontSize: 12 }}><b style={{ color: "#8c7864" }}>🏦 匯款轉帳資訊：</b><div>銀行：{BANK_NAME}</div><div>帳號：{BANK_ACCOUNT}（戶名：{ACCOUNT_NAME}）</div></div>
                 <b>📦 收件資訊：</b><div>收件人：{sel.customer_name}（{sel.customer_phone}）</div><div>寄送：{sel.delivery_method}｜{sel.delivery_address}</div>
+                {sel.status === "待匯款 / 處理中" && <button onClick={() => cancelOrder(sel)} style={{ marginTop: 12, width: "100%", background: "#fff5f2", color: "#8c584c", border: "1px solid #edd6cb", borderRadius: 6, padding: 10, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>❌ 申請取消此訂單</button>}
               </div>
             </div>
           ) : (
             <>
-              <div style={{ background: "#ebe3d5", padding: 12, borderRadius: 8, fontSize: 13, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span>帳號：<b>{user.email}</b></span>
-                <button onClick={() => supabase.auth.signOut()} style={{ background: "#fff", border: "1px solid #dfd6c7", borderRadius: 4, padding: "4px 10px", fontSize: 12, cursor: "pointer" }}>登出</button>
-              </div>
+              <div style={{ background: "#ebe3d5", padding: 12, borderRadius: 8, fontSize: 13, display: "flex", justifyContent: "space-between", alignItems: "center" }}><span>帳號：<b>{user.email}</b></span><button onClick={() => { supabase.auth.signOut(); setOpen(false); }} style={{ background: "#fff", border: "1px solid #dfd6c7", borderRadius: 4, padding: "4px 10px", fontSize: 12, cursor: "pointer" }}>登出</button></div>
               <b style={{ fontSize: 15 }}>📦 我的歷史訂單（點擊查看明細）</b>
               {orders.length === 0 ? <p style={{ color: "#968778", fontSize: 13 }}>目前尚無訂單紀錄！</p> : orders.map((o) => (
                 <div key={o.id} onClick={() => setSel(o)} style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 12, borderRadius: 8, fontSize: 12, lineHeight: 1.6, cursor: "pointer" }}>
