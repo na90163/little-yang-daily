@@ -161,6 +161,7 @@ export default function AdminPage() {
     a.download = `members_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
   };
+
   if (!ok) return <div style={{ padding: 40, textAlign: "center" }}>載入中...</div>;
   if (u?.email !== ADMIN)
     return (
@@ -182,6 +183,7 @@ export default function AdminPage() {
   };
   const inp = { padding: "6px 8px", border: "1px solid #dfd6c7", borderRadius: 4, fontSize: 12 };
   const brands = ["全部", ...Array.from(new Set(items.map((p) => p.brand).filter(Boolean)))];
+  const cats = Array.from(new Set(items.map((p) => p.category).filter(Boolean)));
   const filtered = items.filter(
     (p) => (brand === "全部" || p.brand === brand) && (!kw || p.name?.includes(kw) || p.brand?.includes(kw))
   );
@@ -391,20 +393,34 @@ export default function AdminPage() {
           })}
         </div>
       )}
+
       {tab === "products" && (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <datalist id="brand-list">
+            {brands.filter((b) => b !== "全部").map((b: any) => (
+              <option key={b} value={b} />
+            ))}
+          </datalist>
+          <datalist id="cat-list">
+            {cats.map((c: any) => (
+              <option key={c} value={c} />
+            ))}
+          </datalist>
+
           <div style={{ ...box, background: "#f8f5ef", display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
             <input
-              placeholder="廠商名稱"
+              list="brand-list"
+              placeholder="選擇/輸入廠商"
               value={np.brand}
               onChange={(e) => setNp({ ...np, brand: e.target.value })}
-              style={{ ...inp, width: 85 }}
+              style={{ ...inp, width: 105 }}
             />
             <input
-              placeholder="分類(如:保健品)"
+              list="cat-list"
+              placeholder="選擇/輸入分類"
               value={np.category}
               onChange={(e) => setNp({ ...np, category: e.target.value })}
-              style={{ ...inp, width: 100 }}
+              style={{ ...inp, width: 105 }}
             />
             <input
               placeholder="商品名稱*"
@@ -501,6 +517,7 @@ export default function AdminPage() {
               <div style={{ flex: 1, minWidth: 150 }}>
                 <div style={{ display: "flex", gap: 4, marginBottom: 4 }}>
                   <input
+                    list="brand-list"
                     defaultValue={p.brand || ""}
                     placeholder="廠商名稱"
                     onBlur={(e) => upProd(p.id, "brand", e.target.value.trim())}
@@ -510,10 +527,11 @@ export default function AdminPage() {
                       border: "1px dashed #dfd6c7",
                       borderRadius: 4,
                       padding: "2px 6px",
-                      width: 85,
+                      width: 95,
                     }}
                   />
                   <input
+                    list="cat-list"
                     defaultValue={p.category || ""}
                     placeholder="分類"
                     onBlur={(e) => upProd(p.id, "category", e.target.value.trim())}
@@ -523,7 +541,7 @@ export default function AdminPage() {
                       border: "1px dashed #dfd6c7",
                       borderRadius: 4,
                       padding: "2px 6px",
-                      width: 75,
+                      width: 85,
                     }}
                   />
                 </div>
@@ -618,3 +636,4 @@ export default function AdminPage() {
     </main>
   );
 }
+
