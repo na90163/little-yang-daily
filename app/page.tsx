@@ -62,7 +62,7 @@ export default function HomePage() {
           <a className="primary" href="#mall">開始逛逛 <span>→</span></a>
         </div>
         <div className="hero-art" style={{ display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", boxShadow: "none", height: "auto", minHeight: 340 }}>
-          <img src={LOGO_URL} alt="小羊日常" style={{ width: 360, height: 360, maxWidth: "100%", objectFit: "contain", borderRadius: 24 }} />
+          <img src={LOGO_URL} alt="小羊日常" style={{ width: 540, height: 540, maxWidth: "100%", objectFit: "contain", borderRadius: 24 }} />
         </div>
       </section>
       <section className="mall" id="mall">
