@@ -116,6 +116,36 @@ export default function AdminPage() {
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{brands.map((b: any) => (<button key={b} onClick={() => setBrand(b)} style={{ padding: "5px 10px", borderRadius: 16, border: "1px solid #8c7864", background: brand === b ? "#8c7864" : "#fff", color: brand === b ? "#fff" : "#5c4e41", fontSize: 12, fontWeight: 600 }}>{b}</button>))}</div>
         {filtered.map((p) => (<div key={p.id} style={{ ...box, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>{p.image && <img src={p.image} alt="" style={{ width: 44, height: 44, objectFit: "cover", borderRadius: 6 }} />}<div style={{ flex: 1, minWidth: 130 }}><input defaultValue={p.brand || ""} placeholder="廠商名稱" onBlur={(e) => upProd(p.id, "brand", e.target.value.trim())} style={{ fontSize: 11, color: "#8c7864", border: "1px dashed #dfd6c7", borderRadius: 4, padding: "2px 6px", marginBottom: 4, width: 110 }} /><div style={{ fontWeight: 600 }}>{p.name}</div></div><div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12 }}><span>$</span><input type="number" defaultValue={p.price} onBlur={(e) => upProd(p.id, "price", +e.target.value)} style={{ width: 60, padding: 5, border: "1px solid #dfd6c7", borderRadius: 4 }} /><span>庫存</span><input type="number" defaultValue={p.stock} onBlur={(e) => upProd(p.id, "stock", +e.target.value)} style={{ width: 50, padding: 5, border: "1px solid #dfd6c7", borderRadius: 4 }} /><label style={btn}>圖<input type="file" accept="image/*" onChange={(e) => upImg(p.id, e.target.files?.[0])} style={{ display: "none" }} /></label>{p.image && <button onClick={() => upProd(p.id, "image", null)} style={delBtn}>刪圖</button>}</div></div>))}
       </div>}
+            {tab === "products" && <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ ...box, background: "#f8f5ef", display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+          <input placeholder="廠商名稱" value={np.brand} onChange={(e) => setNp({ ...np, brand: e.target.value })} style={{ ...inp, width: 85 }} />
+          <input placeholder="分類(如:保健品)" value={np.category} onChange={(e) => setNp({ ...np, category: e.target.value })} style={{ ...inp, width: 100 }} />
+          <input placeholder="商品名稱*" value={np.name} onChange={(e) => setNp({ ...np, name: e.target.value })} style={{ ...inp, flex: 1, minWidth: 110 }} />
+          <input type="number" placeholder="價格*" value={np.price} onChange={(e) => setNp({ ...np, price: e.target.value })} style={{ ...inp, width: 65 }} />
+          <input type="number" placeholder="庫存" value={np.stock} onChange={(e) => setNp({ ...np, stock: e.target.value })} style={{ ...inp, width: 55 }} />
+          <button onClick={addProd} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 4, padding: "6px 10px", fontSize: 12, fontWeight: 600 }}>➕新增</button>
+        </div>
+        <div style={{ display: "flex", gap: 6 }}><button onClick={async () => { const { error } = await supabase.from("products").upsert(initProducts.map(({ id, brand, category, name, price, active }) => ({ id, brand, category, name, price, stock: 50, active }))); alert(error ? error.message : "匯入成功"); load(); }} style={{ background: "#5c4e41", color: "#fff", border: 0, borderRadius: 6, padding: "8px 12px", fontSize: 12 }}>匯入初始商品</button><input placeholder="搜尋商品或廠商..." value={kw} onChange={(e) => setKw(e.target.value)} style={{ flex: 1, padding: "8px 10px", border: "1px solid #dfd6c7", borderRadius: 6, fontSize: 13 }} /></div>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{brands.map((b: any) => (<button key={b} onClick={() => setBrand(b)} style={{ padding: "5px 10px", borderRadius: 16, border: "1px solid #8c7864", background: brand === b ? "#8c7864" : "#fff", color: brand === b ? "#fff" : "#5c4e41", fontSize: 12, fontWeight: 600 }}>{b}</button>))}</div>
+        {filtered.map((p) => (
+          <div key={p.id} style={{ ...box, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            {p.image && <img src={p.image} alt="" style={{ width: 44, height: 44, objectFit: "cover", borderRadius: 6 }} />}
+            <div style={{ flex: 1, minWidth: 150 }}>
+              <div style={{ display: "flex", gap: 4, marginBottom: 4 }}>
+                <input defaultValue={p.brand || ""} placeholder="廠商名稱" onBlur={(e) => upProd(p.id, "brand", e.target.value.trim())} style={{ fontSize: 11, color: "#8c7864", border: "1px dashed #dfd6c7", borderRadius: 4, padding: "2px 6px", width: 85 }} />
+                <input defaultValue={p.category || ""} placeholder="分類" onBlur={(e) => upProd(p.id, "category", e.target.value.trim() || "一般")} style={{ fontSize: 11, color: "#5c4e41", border: "1px dashed #dfd6c7", borderRadius: 4, padding: "2px 6px", width: 85 }} />
+              </div>
+              <div style={{ fontWeight: 600 }}>{p.name}</div>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12 }}>
+              <span>$</span><input type="number" defaultValue={p.price} onBlur={(e) => upProd(p.id, "price", +e.target.value)} style={{ width: 60, padding: 5, border: "1px solid #dfd6c7", borderRadius: 4 }} />
+              <span>庫存</span><input type="number" defaultValue={p.stock} onBlur={(e) => upProd(p.id, "stock", +e.target.value)} style={{ width: 50, padding: 5, border: "1px solid #dfd6c7", borderRadius: 4 }} />
+              <label style={btn}>圖<input type="file" accept="image/*" onChange={(e) => upImg(p.id, e.target.files?.[0])} style={{ display: "none" }} /></label>
+              {p.image && <button onClick={() => upProd(p.id, "image", null)} style={delBtn}>刪圖</button>}
+            </div>
+          </div>
+        ))}
+      </div>}
       {tab === "members" && <div style={{ display: "flex", flexDirection: "column", gap: 10 }}><button onClick={exportCSV} style={{ background: "#5c4e41", color: "#fff", border: 0, borderRadius: 6, padding: 10, fontSize: 13 }}>匯出 CSV</button>{members.map((m) => (<div key={m.id} style={{ ...box, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}><div><b>{m.full_name}</b>（{m.phone}）<div style={{ fontSize: 12, color: "#8c7864" }}>{m.email} ｜ {new Date(m.created_at).toLocaleDateString("zh-TW")}</div><div style={{ fontSize: 12, color: "#5c4e41" }}>訂單：{m.order_count} 筆 ｜ 消費：NT$ {fmt(m.total_spent)}</div></div><div style={{ display: "flex", gap: 6 }}><button onClick={() => editMem(m)} style={btn}>編輯</button>{m.email !== ADMIN && <button onClick={async () => { if (confirm("確定刪除？")) { await supabase.rpc("delete_admin_member", { target_id: m.id }); load(); } }} style={delBtn}>刪除</button>}</div></div>))}</div>}
     </main>
   );
