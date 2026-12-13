@@ -44,7 +44,19 @@ export default function HomePage() {
     <main>
       <header className="topbar" style={{ position: "sticky", top: 0, zIndex: 40 }}>
         <a className="brandmark" href="#">
-          <img src={LOGO_URL} alt="小羊日常" style={{ height: 54, width: 54, objectFit: "cover", borderRadius: "50%" }} />
+          <div style={{ height: 54, width: 54, borderRadius: "50%", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <img
+              src={LOGO_URL}
+              alt="小羊日常"
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "contain",
+                transform: "scale(1.28)",
+                mixBlendMode: "multiply",
+              }}
+            />
+          </div>
           <span><b>小羊日常</b><small>Little Yang Daily</small></span>
         </a>
         <nav style={{ alignItems: "center", gap: 10 }}>
