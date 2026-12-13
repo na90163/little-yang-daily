@@ -29,7 +29,6 @@ export default function MemberModal({ open, setOpen, user }: Props) {
   }, [setOpen]);
 
   useEffect(() => { if (open && user) { setSel(null); loadOrders(); } }, [open, user]);
-
   if (!open) return null;
 
   const handleAuth = async (e: React.FormEvent) => {
@@ -41,13 +40,20 @@ export default function MemberModal({ open, setOpen, user }: Props) {
     setLoading(false);
   };
 
-  const cancelOrder = async (o: any) => {
-    if (!confirm("確定要申請取消這筆訂單嗎？（若已匯款請同步聯繫 LINE 客服退款）")) return;
-    const { error } = await supabase.from("orders").update({ status: "⚠️ 申請取消中" }).eq("id", o.id);
-    if (error) return alert("申請失敗：" + error.message);
-    alert("已送出取消申請！我們將於確認後為您處理。");
-    setSel({ ...o, status: "⚠️ 申請取消中" });
-    loadOrders();
+  const updateStatus = async (o: any, nextStatus: string, okMsg: string) => {
+    const { error } = await supabase.from("orders").update({ status: nextStatus }).eq("id", o.id);
+    if (error) return alert("操作失敗：" + error.message);
+    alert(okMsg); setSel({ ...o, status: nextStatus }); loadOrders();
+  };
+
+  const handleCancel = (o: any) => {
+    if (confirm("確定要申請取消這筆訂單嗎？（若已匯款請同步聯繫 LINE 客服）")) updateStatus(o, "⚠️ 申請取消中", "已送出取消申請！");
+  };
+
+  const handleReturn = (o: any) => {
+    const reason = prompt("請輸入退貨原因（例如：商品瑕疵、寄錯款式）：");
+    if (!reason || !reason.trim()) return;
+    updateStatus(o, `🔄 申請退貨中（${reason.trim()}）`, "已送出退貨申請！請同步透過 LINE 官方帳號傳送商品照片以便為您處理。");
   };
 
   const inp = { padding: 10, border: "1px solid #dfd6c7", borderRadius: 6, fontSize: 13, width: "100%" };
@@ -68,7 +74,8 @@ export default function MemberModal({ open, setOpen, user }: Props) {
                 <div style={{ fontSize: 15, fontWeight: "bold", borderTop: "1px solid #eee", paddingTop: 8, marginBottom: 8 }}>💰 應付總額：NT$ {fmt(sel.total_amount)}</div>
                 <div style={{ background: "#f8f5ef", padding: 10, borderRadius: 6, marginBottom: 8, fontSize: 12 }}><b style={{ color: "#8c7864" }}>🏦 匯款轉帳資訊：</b><div>銀行：{BANK_NAME}</div><div>帳號：{BANK_ACCOUNT}（戶名：{ACCOUNT_NAME}）</div></div>
                 <b>📦 收件資訊：</b><div>收件人：{sel.customer_name}（{sel.customer_phone}）</div><div>寄送：{sel.delivery_method}｜{sel.delivery_address}</div>
-                {sel.status === "待匯款 / 處理中" && <button onClick={() => cancelOrder(sel)} style={{ marginTop: 12, width: "100%", background: "#fff5f2", color: "#8c584c", border: "1px solid #edd6cb", borderRadius: 6, padding: 10, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>❌ 申請取消此訂單</button>}
+                {sel.status === "待匯款 / 處理中" && <button onClick={() => handleCancel(sel)} style={{ marginTop: 12, width: "100%", background: "#fff5f2", color: "#8c584c", border: "1px solid #edd6cb", borderRadius: 6, padding: 10, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>❌ 申請取消此訂單</button>}
+                {sel.status === "已完成" && <button onClick={() => handleReturn(sel)} style={{ marginTop: 12, width: "100%", background: "#ebe3d5", color: "#5c4e41", border: 0, borderRadius: 6, padding: 10, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>🔄 申請退貨</button>}
               </div>
             </div>
           ) : (
@@ -102,3 +109,4 @@ export default function MemberModal({ open, setOpen, user }: Props) {
     </div>
   );
 }
+
