@@ -17,6 +17,7 @@ export default function AdminPage() {
   const [ed, setEd] = useState<any>(null);
   const [brand, setBrand] = useState("全部");
   const [kw, setKw] = useState("");
+  const [np, setNp] = useState({ brand: "", name: "", price: "", stock: "50", category: "" });
 
   const load = async () => {
     const [{ data: o }, { data: p }, { data: m }] = await Promise.all([
@@ -33,6 +34,14 @@ export default function AdminPage() {
       if (data.user?.email === ADMIN) load();
     });
   }, []);
+
+  const addProd = async () => {
+    if (!np.name.trim() || !np.price) return alert("請填寫商品名稱與價格");
+    const row = { id: `p-${Date.now()}`, brand: np.brand.trim() || "其他", category: np.category.trim() || "一般", name: np.name.trim(), price: +np.price, stock: +(np.stock || 50), active: true };
+    const { error } = await supabase.from("products").insert(row);
+    if (error) return alert("新增失敗：" + error.message);
+    setNp({ brand: "", name: "", price: "", stock: "50", category: "" }); load();
+  };
 
   const startEd = (o: any) => setEd({ id: o.id, rows: (o.items_text || "").split("\n").filter(Boolean).map((l: string) => {
     const m = l.match(/^(.*?)\s*[x×*]\s*(\d+)/i), name = (m ? m[1] : l).trim(), qty = m ? +m[2] : 1;
@@ -63,9 +72,9 @@ export default function AdminPage() {
   const box = { background: "#fff", border: "1px solid #dfd6c7", padding: 12, borderRadius: 8, fontSize: 13 };
   const btn = { background: "#ebe3d5", border: 0, borderRadius: 4, padding: "5px 8px", fontSize: 12 };
   const delBtn = { background: "#fff5f2", color: "#8c584c", border: "1px solid #edd6cb", borderRadius: 4, padding: "5px 8px", fontSize: 12 };
+  const inp = { padding: "6px 8px", border: "1px solid #dfd6c7", borderRadius: 4, fontSize: 12 };
   const brands = ["全部", ...Array.from(new Set(items.map((p) => p.brand).filter(Boolean)))];
   const filtered = items.filter((p) => (brand === "全部" || p.brand === brand) && (!kw || p.name?.includes(kw) || p.brand?.includes(kw)));
-
   return (
     <main style={{ maxWidth: 800, margin: "0 auto", padding: 16, fontFamily: "sans-serif" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #dfd6c7", paddingBottom: 12, marginBottom: 14 }}>
@@ -80,6 +89,13 @@ export default function AdminPage() {
         <div style={{ marginTop: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}><b>NT$ {fmt(o.total_amount)}</b><div style={{ display: "flex", gap: 6 }}>{!isEd && <button onClick={() => startEd(o)} style={btn}>改數量</button>}<select value={o.status} onChange={async (e) => { await supabase.from("orders").update({ status: e.target.value }).eq("id", o.id); load(); }} style={{ padding: 5, borderRadius: 6, border: "1px solid #8c7864", fontWeight: 600, background: al ? "#ffe6e6" : "#fff5f2", fontSize: 12 }}>{al && <option value={o.status}>{o.status}</option>}{STD.map((s) => <option key={s} value={s}>{s}</option>)}</select><button onClick={async () => { if (confirm("確定刪除？")) { await supabase.from("orders").delete().eq("id", o.id); load(); } }} style={delBtn}>刪</button></div></div>
       </div>); })}</div>}
       {tab === "products" && <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <div style={{ ...box, background: "#f8f5ef", display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+          <input placeholder="廠商名稱" value={np.brand} onChange={(e) => setNp({ ...np, brand: e.target.value })} style={{ ...inp, width: 85 }} />
+          <input placeholder="商品名稱*" value={np.name} onChange={(e) => setNp({ ...np, name: e.target.value })} style={{ ...inp, flex: 1, minWidth: 110 }} />
+          <input type="number" placeholder="價格*" value={np.price} onChange={(e) => setNp({ ...np, price: e.target.value })} style={{ ...inp, width: 65 }} />
+          <input type="number" placeholder="庫存" value={np.stock} onChange={(e) => setNp({ ...np, stock: e.target.value })} style={{ ...inp, width: 55 }} />
+          <button onClick={addProd} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 4, padding: "6px 10px", fontSize: 12, fontWeight: 600 }}>➕新增</button>
+        </div>
         <div style={{ display: "flex", gap: 6 }}><button onClick={async () => { const { error } = await supabase.from("products").upsert(initProducts.map(({ id, brand, category, name, price, active }) => ({ id, brand, category, name, price, stock: 50, active }))); alert(error ? error.message : "匯入成功"); load(); }} style={{ background: "#5c4e41", color: "#fff", border: 0, borderRadius: 6, padding: "8px 12px", fontSize: 12 }}>匯入初始商品</button><input placeholder="搜尋商品或廠商..." value={kw} onChange={(e) => setKw(e.target.value)} style={{ flex: 1, padding: "8px 10px", border: "1px solid #dfd6c7", borderRadius: 6, fontSize: 13 }} /></div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>{brands.map((b: any) => (<button key={b} onClick={() => setBrand(b)} style={{ padding: "5px 10px", borderRadius: 16, border: "1px solid #8c7864", background: brand === b ? "#8c7864" : "#fff", color: brand === b ? "#fff" : "#5c4e41", fontSize: 12, fontWeight: 600 }}>{b}</button>))}</div>
         {filtered.map((p) => (<div key={p.id} style={{ ...box, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>{p.image && <img src={p.image} alt="" style={{ width: 44, height: 44, objectFit: "cover", borderRadius: 6 }} />}<div style={{ flex: 1, minWidth: 130 }}><input defaultValue={p.brand || ""} placeholder="廠商名稱" onBlur={(e) => upProd(p.id, "brand", e.target.value.trim())} style={{ fontSize: 11, color: "#8c7864", border: "1px dashed #dfd6c7", borderRadius: 4, padding: "2px 6px", marginBottom: 4, width: 110 }} /><div style={{ fontWeight: 600 }}>{p.name}</div></div><div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12 }}><span>$</span><input type="number" defaultValue={p.price} onBlur={(e) => upProd(p.id, "price", +e.target.value)} style={{ width: 60, padding: 5, border: "1px solid #dfd6c7", borderRadius: 4 }} /><span>庫存</span><input type="number" defaultValue={p.stock} onBlur={(e) => upProd(p.id, "stock", +e.target.value)} style={{ width: 50, padding: 5, border: "1px solid #dfd6c7", borderRadius: 4 }} /><label style={btn}>圖<input type="file" accept="image/*" onChange={(e) => upImg(p.id, e.target.files?.[0])} style={{ display: "none" }} /></label>{p.image && <button onClick={() => upProd(p.id, "image", null)} style={delBtn}>刪圖</button>}</div></div>))}
@@ -88,4 +104,3 @@ export default function AdminPage() {
     </main>
   );
 }
-
