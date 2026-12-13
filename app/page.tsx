@@ -53,13 +53,55 @@ export default function HomePage() {
           <button onClick={() => setCartOpen(true)} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 20, padding: "8px 14px", fontSize: 13, cursor: "pointer" }}>🛒 ({totalCount})</button>
         </nav>
       </header>
-{/* 1. 在商品圖片外層補上 onClick 觸發彈窗 */}
-<div onClick={() => setSelectedProd(p)} className="product-image" style={{ overflow: "hidden", cursor: "pointer" }}>
-  {/* 原本的圖片內容 */}
-</div>
 
-{/* 2. 在商品標題補上 onClick 觸發彈窗 */}
-<h3 onClick={() => setSelectedProd(p)} style={{ cursor: "pointer" }}>{p.name}</h3>
+      <section className="hero">
+        <div className="hero-copy">
+          <span className="eyebrow">LITTLE YANG DAILY</span>
+          <h1>把日常過成<br /><em>喜歡的模樣。</em></h1>
+          <p>追求生活中的美好能量</p>
+          <a className="primary" href="#mall">開始逛逛 <span>→</span></a>
+        </div>
+        <div className="hero-art" style={{ display: "flex", alignItems: "center", justifyContent: "center", background: "transparent", boxShadow: "none", height: "auto", minHeight: 340 }}>
+          <img src={LOGO_URL} alt="小羊日常" style={{ width: 360, height: 360, maxWidth: "100%", objectFit: "contain", borderRadius: 24 }} />
+        </div>
+      </section>
+      <section className="mall" id="mall">
+        <div className="section-head"><div><span className="eyebrow">SHOP BY BRAND</span><h2>探索品牌商城</h2></div><span className="count">共 {visible.length} 項商品</span></div>
+        <div className="brand-tabs">{brands.map((b) => <button key={b} className={brand === b ? "selected" : ""} onClick={() => setBrand(b)}>{b}</button>)}</div>
+        <div className="search"><span>⌕</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="搜尋商品名稱…" /></div>
+        <div className="product-grid">
+          {visible.map((p) => {
+            const q = cart[p.id] || 0;
+            const outOfStock = p.stock <= 0;
+            const hasRealImg = p.image && !p.image.includes("placeholder");
+            return (
+              <article className="product-card" key={p.id} style={{ display: "flex", flexDirection: "column", opacity: outOfStock ? 0.65 : 1 }}>
+                <div onClick={() => setSelectedProd(p)} className="product-image" style={{ overflow: "hidden", cursor: "pointer" }} title="點擊查看商品詳情">
+                  <span>{p.brand}</span>
+                  {hasRealImg ? <img src={p.image} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : <div>小羊日常</div>}
+                </div>
+                <div className="product-info" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+                  <small>{p.category} · 剩 {p.stock} 件</small>
+                  <h3 onClick={() => setSelectedProd(p)} style={{ cursor: "pointer" }} title="點擊查看商品詳情">{p.name}</h3>
+                  <div style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 6 }}>
+                    <b>NT$ {money(p.price)}</b>
+                    {outOfStock ? <span style={{ fontSize: 12, color: "#968778", fontWeight: 600 }}>已售完</span> : q === 0 ? (
+                      <button onClick={() => updateQty(p.id, 1)} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 4, padding: "6px 12px", fontSize: 12, cursor: "pointer" }}>+ 加入</button>
+                    ) : (
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, background: "#ebe3d5", borderRadius: 4, padding: "3px 8px" }}>
+                        <button onClick={() => updateQty(p.id, -1)} style={{ border: 0, background: "none", cursor: "pointer", fontWeight: "bold" }}>-</button>
+                        <span style={{ fontSize: 13, fontWeight: 600 }}>{q}</span>
+                        <button onClick={() => updateQty(p.id, 1)} style={{ border: 0, background: "none", cursor: "pointer", fontWeight: "bold" }}>+</button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
       {selectedProd && (
         <div onClick={() => setSelectedProd(null)} style={{ position: "fixed", inset: 0, background: "rgba(45,36,28,0.55)", zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
           <div onClick={(e) => e.stopPropagation()} style={{ background: "#fff", borderRadius: 12, maxWidth: 520, width: "100%", maxHeight: "88vh", overflowY: "auto", padding: 20, position: "relative", boxShadow: "0 12px 32px rgba(0,0,0,0.2)", fontFamily: "sans-serif" }}>
