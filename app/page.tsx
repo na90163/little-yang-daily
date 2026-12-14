@@ -7,7 +7,7 @@ import MemberModal from "./MemberModal";
 
 const LOGO_URL = "/logo.png";
 const ADMIN_EMAIL = "na90163@gmail.com";
-const brands = ["全部", "愛康", "葡眾", "安麗", "艾多美", "小羊嚴選"];
+const baseBrands = ["全部", "愛康", "葡眾", "安麗", "艾多美", "小羊嚴選"];
 const money = (n: number) => new Intl.NumberFormat("zh-TW").format(Math.round(n));
 
 export default function HomePage() {
@@ -26,6 +26,11 @@ export default function HomePage() {
     supabase.from("products").select("*").then(({ data }) => { if (data && data.length > 0) setList(data); });
     return () => sub.subscription.unsubscribe();
   }, []);
+
+  const brands = useMemo(() => {
+    const activeBrands = new Set(list.filter((p) => p.active).map((p) => p.brand));
+    return baseBrands.filter((b) => b === "全部" || activeBrands.has(b));
+  }, [list]);
 
   const visible = useMemo(() => list.filter((p) => p.active && (brand === "全部" || p.brand === brand) && p.name.toLowerCase().includes(query.trim().toLowerCase())), [list, brand, query]);
   const totalCount = useMemo(() => Object.values(cart).reduce((sum, n) => sum + n, 0), [cart]);
