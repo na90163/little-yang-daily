@@ -19,6 +19,7 @@ export default function HomePage() {
   const [memberOpen, setMemberOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [selectedProd, setSelectedProd] = useState<any>(null);
+  const [zoomImg, setZoomImg] = useState<string | null>(null);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setUser(data.user));
@@ -68,11 +69,9 @@ export default function HomePage() {
           {user?.email === ADMIN_EMAIL && <a href="/admin" style={{ background: "#5c4e41", color: "#fff", borderRadius: 20, padding: "7px 12px", fontSize: 12 }}>⚙️ 後台</a>}
           <button onClick={() => setMemberOpen(true)} style={{ background: "#fff", color: "#5c4e41", border: "1px solid #dfd6c7", borderRadius: 20, padding: "7px 12px", fontSize: 12, cursor: "pointer" }}>👤 {user ? "我的訂單" : "會員"}</button>
           <button onClick={() => setCartOpen(true)} style={{ background: "#fff", color: "#5c4e41", border: "1px solid #dfd6c7", borderRadius: 20, padding: "7px 12px", fontSize: 12, cursor: "pointer" }}>🛒 ({totalCount})</button>
-
-
         </nav>
       </header>
-            <section className="hero" style={{ minHeight: "auto", paddingTop: 6, paddingBottom: 6 }}>
+      <section className="hero" style={{ minHeight: "auto", paddingTop: 6, paddingBottom: 6 }}>
         <div className="hero-copy">
           <span className="eyebrow">LITTLE YANG DAILY</span>
           <h1>把日常過成<br /><em>喜歡的模樣。</em></h1>
@@ -119,21 +118,42 @@ export default function HomePage() {
           })}
         </div>
       </section>
-
       {selectedProd && (
         <div onClick={() => setSelectedProd(null)} style={{ position: "fixed", inset: 0, background: "rgba(45,36,28,0.55)", zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
           <div onClick={(e) => e.stopPropagation()} style={{ background: "#fff", borderRadius: 12, maxWidth: 520, width: "100%", maxHeight: "88vh", overflowY: "auto", padding: 20, position: "relative", boxShadow: "0 12px 32px rgba(0,0,0,0.2)", fontFamily: "sans-serif" }}>
-            <button onClick={() => setSelectedProd(null)} style={{ position: "sticky", top: 0, float: "right", background: "#ebe3d5", border: 0, borderRadius: "50%", width: 30, height: 30, fontSize: 15, cursor: "pointer", color: "#5c4e41", fontWeight: "bold" }}>✕</button>
+            <button onClick={() => setSelectedProd(null)} style={{ position: "sticky", top: 0, float: "right", background: "#ebe3d5", border: 0, borderRadius: "50%", width: 30, height: 30, fontSize: 15, cursor: "pointer", color: "#5c4e41", fontWeight: "bold", zIndex: 10 }}>✕</button>
             <div style={{ fontSize: 12, color: "#8c7864", marginBottom: 4 }}>{selectedProd.brand} · {selectedProd.category}</div>
             <h3 style={{ margin: "0 0 12px", fontSize: 20, color: "#3d332a", paddingRight: 32 }}>{selectedProd.name}</h3>
             {selectedProd.image && !selectedProd.image.includes("placeholder") && (
-              <img src={selectedProd.image} alt={selectedProd.name} style={{ width: "100%", maxHeight: 280, objectFit: "contain", borderRadius: 8, background: "#faf7f2", marginBottom: 14 }} />
+              <div style={{ position: "relative", marginBottom: 14 }}>
+                <img
+                  src={selectedProd.image}
+                  alt={selectedProd.name}
+                  onClick={() => setZoomImg(selectedProd.image)}
+                  style={{ width: "100%", maxHeight: 280, objectFit: "contain", borderRadius: 8, background: "#faf7f2", cursor: "zoom-in", display: "block" }}
+                  title="點擊放大圖片"
+                />
+                <span style={{ position: "absolute", right: 8, bottom: 8, background: "rgba(45,36,28,0.6)", color: "#fff", fontSize: 11, padding: "3px 8px", borderRadius: 12, pointerEvents: "none" }}>
+                  🔍 點擊放大
+                </span>
+              </div>
             )}
             <div style={{ background: "#f8f5ef", padding: 14, borderRadius: 8, fontSize: 14, lineHeight: 1.7, color: "#4a3f35", whiteSpace: "pre-line", marginBottom: 14 }}>
               {selectedProd.description || "尚無詳細文字說明，歡迎點擊下方加入購物車或洽詢客服。"}
             </div>
             {selectedProd.detail_image && (
-              <img src={selectedProd.detail_image} alt="商品詳情圖" style={{ width: "100%", borderRadius: 8, marginBottom: 14, display: "block" }} />
+              <div style={{ position: "relative", marginBottom: 14 }}>
+                <img
+                  src={selectedProd.detail_image}
+                  alt="商品詳情圖"
+                  onClick={() => setZoomImg(selectedProd.detail_image)}
+                  style={{ width: "100%", borderRadius: 8, cursor: "zoom-in", display: "block" }}
+                  title="點擊放大詳情圖"
+                />
+                <span style={{ position: "absolute", right: 8, bottom: 8, background: "rgba(45,36,28,0.6)", color: "#fff", fontSize: 11, padding: "3px 8px", borderRadius: 12, pointerEvents: "none" }}>
+                  🔍 點擊放大
+                </span>
+              </div>
             )}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "1px solid #dfd6c7", paddingTop: 14 }}>
               <div>
@@ -153,6 +173,25 @@ export default function HomePage() {
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {zoomImg && (
+        <div
+          onClick={() => setZoomImg(null)}
+          style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.88)", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, cursor: "zoom-out" }}
+        >
+          <button
+            onClick={() => setZoomImg(null)}
+            style={{ position: "fixed", top: 16, right: 16, background: "rgba(255,255,255,0.2)", color: "#fff", border: 0, borderRadius: "50%", width: 36, height: 36, fontSize: 18, cursor: "pointer" }}
+          >
+            ✕
+          </button>
+          <img
+            src={zoomImg}
+            alt="放大檢視"
+            style={{ maxWidth: "96vw", maxHeight: "90vh", objectFit: "contain", borderRadius: 8 }}
+          />
         </div>
       )}
 
