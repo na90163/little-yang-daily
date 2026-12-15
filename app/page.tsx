@@ -67,7 +67,8 @@ export default function HomePage() {
         <nav style={{ alignItems: "center", gap: 10 }}>
           {user?.email === ADMIN_EMAIL && <a href="/admin" style={{ background: "#5c4e41", color: "#fff", borderRadius: 20, padding: "7px 12px", fontSize: 12 }}>⚙️ 後台</a>}
           <button onClick={() => setMemberOpen(true)} style={{ background: "#fff", color: "#5c4e41", border: "1px solid #dfd6c7", borderRadius: 20, padding: "7px 12px", fontSize: 12, cursor: "pointer" }}>👤 {user ? "我的訂單" : "會員"}</button>
-          <button onClick={() => setCartOpen(true)} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 20, padding: "8px 14px", fontSize: 13, cursor: "pointer" }}>🛒 ({totalCount})</button>
+          <button onClick={() => setCartOpen(true)} style={{ background: "#fff", color: "#5c4e41", border: "1px solid #dfd6c7", borderRadius: 20, padding: "7px 12px", fontSize: 12, cursor: "pointer" }}>🛒 ({totalCount})</button>
+
 
         </nav>
       </header>
