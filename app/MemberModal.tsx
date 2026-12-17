@@ -124,9 +124,15 @@ export default function MemberModal({ open, setOpen, user }: Props) {
               <button type="button" onClick={() => { setMode("login"); setMsg(""); }} style={{ flex: 1, padding: 8, borderRadius: 6, border: "1px solid #dfd6c7", background: mode === "login" ? "#8c7864" : "#fff", color: mode === "login" ? "#fff" : "#5c4e41", cursor: "pointer" }}>會員登入</button>
               <button type="button" onClick={() => { setMode("signup"); setMsg(""); }} style={{ flex: 1, padding: 8, borderRadius: 6, border: "1px solid #dfd6c7", background: mode === "signup" ? "#8c7864" : "#fff", color: mode === "signup" ? "#fff" : "#5c4e41", cursor: "pointer" }}>註冊新帳號</button>
             </div>
-            {mode === "signup" && <><input type="text" required placeholder="請輸入真實姓名" value={fullName} onChange={(e) => setFullName(e.target.value)} style={inp} /><input type="tel" required placeholder="請輸入聯絡電話" value={phone} onChange={(e) => setPhone(e.target.value)} style={inp} /></>}
-            {mode !== "reset" && <input type="email" required placeholder="請輸入 Email 信箱" value={email} onChange={(e) => setEmail(e.target.value)} style={inp} />}
-            {mode !== "forgot" && <input type="password" required minLength={6} placeholder={mode === "reset" ? "請輸入新密碼（至少6碼）" : "請輸入密碼（至少6碼）"} value={password} onChange={(e) => setPassword(e.target.value)} style={inp} />}
+            {mode === "signup" && <div style={{ fontSize: 12, color: "#8c584c" }}>* 標示（必填）之欄位請務必填寫完整</div>}
+            {mode === "signup" && (
+              <>
+                <input type="text" required placeholder="* 請輸入真實姓名（必填）" value={fullName} onChange={(e) => setFullName(e.target.value)} style={inp} />
+                <input type="tel" required placeholder="* 請輸入聯絡電話（必填）" value={phone} onChange={(e) => setPhone(e.target.value)} style={inp} />
+              </>
+            )}
+            {mode !== "reset" && <input type="email" required placeholder={mode === "signup" ? "* 請輸入 Email 信箱（必填）" : "請輸入 Email 信箱"} value={email} onChange={(e) => setEmail(e.target.value)} style={inp} />}
+            {mode !== "forgot" && <input type="password" required minLength={6} placeholder={mode === "reset" ? "請輸入新密碼（至少6碼）" : mode === "signup" ? "* 請輸入密碼（至少6碼，必填）" : "請輸入密碼（至少6碼）"} value={password} onChange={(e) => setPassword(e.target.value)} style={inp} />}
             <button type="submit" disabled={loading} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 6, padding: 12, fontSize: 14, fontWeight: 600, cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.65 : 1 }}>{loading ? "處理中..." : mode === "login" ? "登入會員" : mode === "signup" ? "立即註冊" : mode === "forgot" ? "寄送重設密碼信" : "確認修改密碼"}</button>
             {mode === "login" && <button type="button" onClick={() => { setMode("forgot"); setMsg(""); }} style={{ background: "none", border: 0, color: "#8c7864", fontSize: 12, cursor: "pointer", textDecoration: "underline" }}>忘記密碼？點此重設</button>}
             {msg && <div style={{ background: "#ebe3d5", padding: 10, borderRadius: 6, fontSize: 12, textAlign: "center" }}>{msg}</div>}
