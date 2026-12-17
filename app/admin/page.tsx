@@ -10,6 +10,13 @@ const BRAND_INFO: Record<string, string> = {
   "小羊嚴選": "小羊親自試用嚴選，把關日常好品質，安心推薦給你。",
   "其他": "嚴選優質原料，通過多項安心檢驗，日常保養首選。"
 };
+const SKU_PREFIX: Record<string, string> = {
+  "小羊嚴選": "1701",
+  "葡眾": "1707",
+  "安麗": "1708",
+  "艾多美": "1709",
+  "愛康": "1710",
+};
 
 export default function AdminPage() {
   const [u, setU] = useState<any>(null);
@@ -21,13 +28,13 @@ export default function AdminPage() {
   const [ed, setEd] = useState<any>(null);
   const [brand, setBrand] = useState("全部");
   const [kw, setKw] = useState("");
-  const [np, setNp] = useState({ brand: "", name: "", price: "", stock: "50", category: "" });
+  const [np, setNp] = useState({ sku: "", brand: "", name: "", price: "", stock: "50", category: "" });
   const [ym, setYm] = useState(new Date().toISOString().slice(0, 7));
 
   const load = async () => {
     const [{ data: o }, { data: p }, { data: m }] = await Promise.all([
       supabase.from("orders").select("*").order("created_at", { ascending: false }),
-      supabase.from("products").select("*").order("id"),
+      supabase.from("products").select("*").order("sku", { ascending: true, nullsFirst: false }).order("id"),
       supabase.rpc("get_admin_members"),
     ]);
     if (o) setOrders(o); if (p) setItems(p); if (m) setMembers(m);
@@ -45,6 +52,31 @@ export default function AdminPage() {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
     a.download = filename; a.click();
+  };
+
+  const autoAssignSku = async () => {
+    const missing = items.filter((p) => !p.sku || !String(p.sku).trim());
+    if (!missing.length) return alert("所有商品都已經有貨號（SKU）囉！");
+    if (!confirm(`共有 ${missing.length} 件商品尚未編碼，確定要自動依品牌補齊 8 碼貨號嗎？（已有貨號的商品不會變動）`)) return;
+
+    const maxMap: Record<string, number> = {};
+    items.forEach((p) => {
+      const s = String(p.sku || "").trim();
+      if (/^\d{8}$/.test(s)) {
+        const pre = s.slice(0, 4), num = parseInt(s.slice(4), 10);
+        if (!maxMap[pre] || num > maxMap[pre]) maxMap[pre] = num;
+      }
+    });
+
+    for (const p of missing) {
+      const pre = SKU_PREFIX[p.brand] || "1799";
+      const nextNum = (maxMap[pre] || 0) + 1;
+      maxMap[pre] = nextNum;
+      const newSku = `${pre}${String(nextNum).padStart(4, "0")}`;
+      await supabase.from("products").update({ sku: newSku }).eq("id", p.id);
+    }
+    alert(`🎉 已完成 ${missing.length} 件商品自動編碼！`);
+    load();
   };
 
   const importCSV = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -68,32 +100,45 @@ export default function AdminPage() {
       return res;
     };
 
-    const rows = lines.slice(1).map(parseLine).filter((r) => r[2] && r[3]);
+    const rows = lines.slice(1).map(parseLine).filter((r) => r[3] && r[4]);
     if (!rows.length) return alert("找不到有效的商品資料，請確認「商品名稱」與「價格」欄位都有填寫！");
 
     const now = Date.now();
-    const payload = rows.map((r, idx) => ({
-      id: `p-${now}-${idx}`,
-      brand: r[0] || "其他",
-      category: r[1] || "一般",
-      name: r[2],
-      price: Math.max(0, Number(String(r[3]).replace(/[^0-9.]/g, "")) || 0),
-      stock: r[4] !== undefined && r[4] !== "" ? Math.max(0, Number(String(r[4]).replace(/[^0-9]/g, "")) || 0) : 50,
-      description: r[5] || "",
-      active: true,
-    }));
+    let inserted = 0, updated = 0;
+    for (let idx = 0; idx < rows.length; idx++) {
+      const r = rows[idx];
+      const sku = r[0] || "";
+      const dataObj: any = {
+        sku: sku || null,
+        brand: r[1] || "其他",
+        category: r[2] || "一般",
+        name: r[3],
+        price: Math.max(0, Number(String(r[4]).replace(/[^0-9.]/g, "")) || 0),
+        stock: r[5] !== undefined && r[5] !== "" ? Math.max(0, Number(String(r[5]).replace(/[^0-9]/g, "")) || 0) : 50,
+        active: true,
+      };
+      if (r[6]) dataObj.description = r[6];
 
-    const { error } = await supabase.from("products").insert(payload);
-    if (error) return alert("匯入失敗：" + error.message);
-    alert(`🎉 成功批次匯入 ${payload.length} 件商品！`);
+      const exist = sku ? items.find((i) => String(i.sku || "").trim() === sku) : null;
+      if (exist) {
+        const { error } = await supabase.from("products").update(dataObj).eq("id", exist.id);
+        if (error) return alert("更新失敗：" + error.message);
+        updated++;
+      } else {
+        const { error } = await supabase.from("products").insert({ id: `p-${now}-${idx}`, ...dataObj });
+        if (error) return alert("匯入失敗：" + error.message);
+        inserted++;
+      }
+    }
+    alert(`🎉 批次處理完成！新增 ${inserted} 件、更新 ${updated} 件商品。`);
     load();
   };
 
   const addProd = async () => {
     if (!np.name.trim() || !np.price) return alert("請填寫商品名稱與價格");
-    const { error } = await supabase.from("products").insert({ id: `p-${Date.now()}`, brand: np.brand.trim() || "其他", category: np.category.trim() || "一般", name: np.name.trim(), price: +np.price, stock: +(np.stock || 50), active: true });
+    const { error } = await supabase.from("products").insert({ id: `p-${Date.now()}`, sku: np.sku.trim() || null, brand: np.brand.trim() || "其他", category: np.category.trim() || "一般", name: np.name.trim(), price: +np.price, stock: +(np.stock || 50), active: true });
     if (error) return alert("新增失敗：" + error.message);
-    setNp({ brand: "", name: "", price: "", stock: "50", category: "" }); load();
+    setNp({ sku: "", brand: "", name: "", price: "", stock: "50", category: "" }); load();
   };
 
   const startEd = (o: any) => setEd({ id: o.id, rows: (o.items_text || "").split("\n").filter(Boolean).map((l: string) => {
@@ -139,93 +184,15 @@ export default function AdminPage() {
     const p = prompt("電話：", m.phone === "未填寫" ? "" : m.phone);
     if (p !== null) { await supabase.rpc("update_admin_member", { target_id: m.id, new_name: n.trim(), new_phone: p.trim() }); load(); }
   };
-  if (!ok) return <div style={{ padding: 40, textAlign: "center" }}>載入中...</div>;
-  if (u?.email !== ADMIN) return <div style={{ padding: 40, textAlign: "center" }}><h3>僅限管理員</h3><a href="/">返回</a></div>;
-
-  const box = { background: "#fff", border: "1px solid #dfd6c7", padding: 12, borderRadius: 8, fontSize: 13 };
-  const btn = { background: "#ebe3d5", border: 0, borderRadius: 4, padding: "5px 8px", fontSize: 12, cursor: "pointer" };
-  const delBtn = { background: "#fff5f2", color: "#8c584c", border: "1px solid #edd6cb", borderRadius: 4, padding: "5px 8px", fontSize: 12, cursor: "pointer" };
-  const darkBtn = { background: "#5c4e41", color: "#fff", border: 0, borderRadius: 6, padding: "8px 12px", fontSize: 12, fontWeight: 600, cursor: "pointer" };
-  const inp = { padding: "6px 8px", border: "1px solid #dfd6c7", borderRadius: 4, fontSize: 12 };
-  const dashInp = { fontSize: 11, color: "#8c7864", border: "1px dashed #dfd6c7", borderRadius: 4, padding: "2px 6px" };
-  const brands = ["全部", ...Array.from(new Set(items.map((p) => p.brand).filter(Boolean)))];
-  const cats = Array.from(new Set(items.map((p) => p.category).filter(Boolean)));
-  const filtered = items.filter((p) => (brand === "全部" || p.brand === brand) && (!kw || p.name?.includes(kw) || p.brand?.includes(kw)));
-
-  return (
-    <main style={{ maxWidth: 800, margin: "0 auto", padding: 16, fontFamily: "sans-serif" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #dfd6c7", paddingBottom: 12, marginBottom: 14 }}>
-        <h2 style={{ margin: 0, fontSize: 18 }}>🐑 小羊日常管理後台</h2>
-        <div style={{ display: "flex", gap: 8 }}>
-          <a href="/" style={{ fontSize: 13, color: "#8c7864" }}>回前台</a>
-          <button onClick={async () => { await supabase.auth.signOut(); location.href = "/"; }} style={delBtn}>登出</button>
-        </div>
-      </div>
-
-      <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
-        {[["orders", `訂單(${orders.length})`], ["products", `商品(${items.length})`], ["members", `會員(${members.length})`]].map(([k, t]) => (
-          <button key={k} onClick={() => setTab(k)} style={{ flex: 1, padding: 10, borderRadius: 6, border: "1px solid #dfd6c7", background: tab === k ? "#8c7864" : "#fff", color: tab === k ? "#fff" : "#5c4e41", fontWeight: 600, fontSize: 12 }}>{t}</button>
-        ))}
-      </div>
-
-      {tab === "orders" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          <div style={{ display: "flex", gap: 6 }}>
-            <input type="month" value={ym} onChange={(e) => setYm(e.target.value)} style={{ ...inp, borderRadius: 6 }} />
-            <button onClick={() => {
-              const list = orders.filter((o) => o.created_at?.startsWith(ym));
-              if (!list.length) return alert(`${ym} 沒有訂單資料`);
-              dlCSV("下單時間,姓名,電話,購買內容,贈品,配送方式,配送地址,總金額,狀態", list.map((o) => [new Date(o.created_at).toLocaleString("zh-TW"), o.customer_name, o.customer_phone, (o.items_text || "").replace(/\n/g, " / "), o.gifts_text || "", o.delivery_method, o.delivery_address, o.total_amount, o.status]), `小羊日常訂單_${ym}.csv`);
-            }} style={{ ...darkBtn, flex: 1 }}>📊 匯出 {ym} 訂單 (CSV)</button>
-          </div>
-          {orders.map((o) => {
-            const al = !STD.includes(o.status), isEd = ed?.id === o.id;
-            return (
-              <div key={o.id} style={{ ...box, border: al ? "2px solid #d9534f" : "1px solid #dfd6c7", lineHeight: 1.6 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid #eee", paddingBottom: 6, marginBottom: 6 }}>
-                  <b>{o.customer_name}（{o.customer_phone}）</b>
-                  <small style={{ color: "#8c7864" }}>{new Date(o.created_at).toLocaleString("zh-TW")}</small>
-                </div>
-                {isEd ? (
-                  <div style={{ background: "#f8f5ef", padding: 8, borderRadius: 6, display: "flex", flexDirection: "column", gap: 6 }}>
-                    {ed.rows.map((r: any, i: number) => (
-                      <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <span>{r.name} (${r.price})</span>
-                        <input type="number" min={0} value={r.qty} onChange={(e) => setEd({ ...ed, rows: ed.rows.map((x: any, j: number) => j === i ? { ...x, qty: Math.max(0, +e.target.value) } : x) })} style={{ width: 55, padding: 4, border: "1px solid #8c7864", borderRadius: 4, textAlign: "center" }} />
-                      </div>
-                    ))}
-                    <div style={{ display: "flex", justifyContent: "flex-end", gap: 6 }}>
-                      <button onClick={() => setEd(null)} style={btn}>取消</button>
-                      <button onClick={() => saveEd(o)} style={{ ...btn, background: "#8c7864", color: "#fff" }}>儲存</button>
-                    </div>
-                  </div>
-                ) : <div style={{ whiteSpace: "pre-line", background: "#f8f5ef", padding: 8, borderRadius: 6 }}>{o.items_text}</div>}
-                {o.gifts_text && <div style={{ color: "#8c584c", marginTop: 4 }}>🎁 {o.gifts_text}</div>}
-                <div style={{ marginTop: 4 }}>🚚 {o.delivery_method}：{o.delivery_address}</div>
-                <div style={{ marginTop: 8, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <b>NT$ {fmt(o.total_amount)}</b>
-                  <div style={{ display: "flex", gap: 6 }}>
-                    {!isEd && <button onClick={() => startEd(o)} style={btn}>改數量</button>}
-                    <select value={o.status} onChange={async (e) => { await supabase.from("orders").update({ status: e.target.value }).eq("id", o.id); load(); }} style={{ padding: 5, borderRadius: 6, border: "1px solid #8c7864", fontWeight: 600, background: al ? "#ffe6e6" : "#fff5f2", fontSize: 12 }}>
-                      {al && <option value={o.status}>{o.status}</option>}
-                      {STD.map((s) => <option key={s} value={s}>{s}</option>)}
-                    </select>
-                    <button onClick={async () => { if (confirm("確定刪除？")) { await supabase.from("orders").delete().eq("id", o.id); load(); } }} style={delBtn}>刪</button>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
       {tab === "products" && (
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           <datalist id="brand-list">{brands.filter((b) => b !== "全部").map((b: any) => <option key={b} value={b} />)}</datalist>
           <datalist id="cat-list">{cats.map((c: any) => <option key={c} value={c} />)}</datalist>
 
           <div style={{ ...box, background: "#f8f5ef", display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-            <input list="brand-list" placeholder="選擇/輸入廠商" value={np.brand} onChange={(e) => setNp({ ...np, brand: e.target.value })} style={{ ...inp, width: 100 }} />
-            <input list="cat-list" placeholder="選擇/輸入分類" value={np.category} onChange={(e) => setNp({ ...np, category: e.target.value })} style={{ ...inp, width: 100 }} />
+            <input placeholder="貨號(選填)" value={np.sku} onChange={(e) => setNp({ ...np, sku: e.target.value })} style={{ ...inp, width: 85 }} />
+            <input list="brand-list" placeholder="選擇/輸入廠商" value={np.brand} onChange={(e) => setNp({ ...np, brand: e.target.value })} style={{ ...inp, width: 95 }} />
+            <input list="cat-list" placeholder="選擇/輸入分類" value={np.category} onChange={(e) => setNp({ ...np, category: e.target.value })} style={{ ...inp, width: 95 }} />
             <input placeholder="商品名稱*" value={np.name} onChange={(e) => setNp({ ...np, name: e.target.value })} style={{ ...inp, flex: 1, minWidth: 110 }} />
             <input type="number" placeholder="價格*" value={np.price} onChange={(e) => setNp({ ...np, price: e.target.value })} style={{ ...inp, width: 65 }} />
             <input type="number" placeholder="庫存" value={np.stock} onChange={(e) => setNp({ ...np, stock: e.target.value })} style={{ ...inp, width: 55 }} />
@@ -233,13 +200,14 @@ export default function AdminPage() {
           </div>
 
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            <button onClick={() => dlCSV("廠商,分類,商品名稱,價格,庫存,商品說明", [["小羊嚴選", "日常用品", "範例商品A", 350, 20, "商品特色說明（選填）"], ["艾多美", "保健品", "範例商品B", 1200, 50, ""]], "商品批次匯入範本.csv")} style={{ ...btn, borderRadius: 6, padding: "8px 10px", fontWeight: 600 }}>📥 下載 CSV 範本</button>
+            <button onClick={autoAssignSku} style={{ ...darkBtn, background: "#8c584c" }}>🔢 一鍵自動編碼</button>
+            <button onClick={() => dlCSV("貨號(SKU),廠商,分類,商品名稱,價格,庫存,狀態", items.map((p) => [p.sku || "", p.brand, p.category, p.name, p.price, p.stock, p.active ? "上架" : "下架"]), `小羊日常商品編碼表_${new Date().toISOString().slice(0, 10)}.csv`)} style={{ ...btn, borderRadius: 6, padding: "8px 10px", fontWeight: 600 }}>📋 匯出編碼總表 (Menu)</button>
+            <button onClick={() => dlCSV("貨號(SKU),廠商,分類,商品名稱,價格,庫存,商品說明", [["17070001", "葡眾", "保養品", "蟬花護手霜", 580, 20, "商品特色說明（選填）"], ["17010001", "小羊嚴選", "日常用品", "範例商品B", 350, 50, ""]], "商品批次匯入範本.csv")} style={{ ...btn, borderRadius: 6, padding: "8px 10px" }}>📥 下載 CSV 範本</button>
             <label style={{ ...darkBtn, display: "inline-flex", alignItems: "center" }}>📂 上傳 CSV 批次匯入<input type="file" accept=".csv" onChange={importCSV} style={{ display: "none" }} /></label>
-            <button onClick={async () => { const { error } = await supabase.from("products").upsert(initProducts.map(({ id, brand, category, name, price, active }) => ({ id, brand, category, name, price, stock: 50, active }))); alert(error ? error.message : "匯入成功"); load(); }} style={{ ...btn, borderRadius: 6, padding: "8px 10px" }}>匯入初始商品</button>
-            <input placeholder="搜尋商品或廠商..." value={kw} onChange={(e) => setKw(e.target.value)} style={{ ...inp, flex: 1, minWidth: 140, borderRadius: 6 }} />
           </div>
 
-          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
+            <input placeholder="搜尋貨號、商品或廠商..." value={kw} onChange={(e) => setKw(e.target.value)} style={{ ...inp, flex: 1, minWidth: 160, borderRadius: 6 }} />
             {brands.map((b: any) => (
               <button key={b} onClick={() => setBrand(b)} style={{ padding: "5px 10px", borderRadius: 16, border: "1px solid #8c7864", background: brand === b ? "#8c7864" : "#fff", color: brand === b ? "#fff" : "#5c4e41", fontSize: 12, fontWeight: 600 }}>{b}</button>
             ))}
@@ -250,9 +218,10 @@ export default function AdminPage() {
               <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                 {p.image && <img src={p.image} alt="" style={{ width: 44, height: 44, objectFit: "cover", borderRadius: 6 }} />}
                 <div style={{ flex: 1, minWidth: 160 }}>
-                  <div style={{ display: "flex", gap: 4, marginBottom: 4 }}>
-                    <input list="brand-list" defaultValue={p.brand || ""} placeholder="廠商" onBlur={(e) => upProd(p.id, "brand", e.target.value.trim())} style={{ ...dashInp, width: 90 }} />
-                    <input list="cat-list" defaultValue={p.category || ""} placeholder="分類" onBlur={(e) => upProd(p.id, "category", e.target.value.trim())} style={{ ...dashInp, width: 80 }} />
+                  <div style={{ display: "flex", gap: 4, marginBottom: 4, flexWrap: "wrap" }}>
+                    <input defaultValue={p.sku || ""} placeholder="#貨號" onBlur={(e) => upProd(p.id, "sku", e.target.value.trim() || null)} style={{ ...dashInp, width: 82, fontFamily: "monospace", fontWeight: 600, color: "#5c4e41", background: "#f8f5ef" }} />
+                    <input list="brand-list" defaultValue={p.brand || ""} placeholder="廠商" onBlur={(e) => upProd(p.id, "brand", e.target.value.trim())} style={{ ...dashInp, width: 80 }} />
+                    <input list="cat-list" defaultValue={p.category || ""} placeholder="分類" onBlur={(e) => upProd(p.id, "category", e.target.value.trim())} style={{ ...dashInp, width: 75 }} />
                   </div>
                   <input defaultValue={p.name || ""} placeholder="商品名稱" onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== p.name) upProd(p.id, "name", v); }} style={{ ...dashInp, fontWeight: 600, fontSize: 13, color: "#333", width: "100%", boxSizing: "border-box" }} />
                 </div>
@@ -306,3 +275,6 @@ export default function AdminPage() {
     </main>
   );
 }
+
+
+
