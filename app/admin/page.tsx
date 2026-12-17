@@ -11,11 +11,11 @@ const BRAND_INFO: Record<string, string> = {
   "其他": "嚴選優質原料，通過多項安心檢驗，日常保養首選。"
 };
 const SKU_PREFIX: Record<string, string> = {
-  "小羊嚴選": "1701",
-  "葡眾": "1707",
-  "安麗": "1708",
-  "艾多美": "1709",
-  "愛康": "1710",
+  "小羊嚴選": "YG-",
+  "葡眾": "PZ-",
+  "安麗": "AM-",
+  "艾多美": "AT-",
+  "愛康": "IK-",
 };
 
 export default function AdminPage() {
