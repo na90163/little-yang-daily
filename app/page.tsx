@@ -82,6 +82,32 @@ export default function HomePage() {
           <img src={LOGO_URL} alt="小羊日常" style={{ width: 540, height: 540, maxWidth: "100%", objectFit: "contain", mixBlendMode: "multiply" }} />
         </div>
       </section>
+                  <section id="promo" style={{ padding: "40px clamp(20px,8vw,110px)", background: "#f8f5ef", borderBottom: "1px solid #dfd6c7" }}>
+        <div style={{ textAlign: "center", marginBottom: 20 }}>
+          <span className="eyebrow">SPECIAL OFFERS</span>
+          <h2 style={{ fontSize: 24, margin: "8px 0" }}>館內優惠與<em>免運指南</em></h2>
+          <p style={{ color: "#8c7864", fontSize: 13, margin: 0 }}>📦 全館四品牌合計滿 <b>NT$ 1,000</b> 免運費（未滿運費 NT$ 60）</p>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, fontSize: 13, lineHeight: 1.7 }}>
+          <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 16, borderRadius: 8 }}>
+            <b style={{ color: "#8c7864" }}>🌿 葡眾滿額贈（不累加）</b>
+            <div>• 滿 $3,500 送 YaYa 舒緩膏 1 瓶<br />• 滿 $6,000 送 YaYa 舒緩膏 2 瓶</div>
+          </div>
+          <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 16, borderRadius: 8 }}>
+            <b style={{ color: "#8c7864" }}>🪥 艾多美滿額贈</b>
+            <div>• 滿 $1,000 送牙刷 1 支（大小頭可選）<br />• 滿 $2,000 加送蜂膠牙膏 200g 1 條（皆送）</div>
+          </div>
+          <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 16, borderRadius: 8 }}>
+            <b style={{ color: "#8c7864" }}>🎁 安麗獨家累贈</b>
+            <div>• 每滿 $1,000 送愛康護墊 1 包（20片）<br />• 滿 $2,000 送 2 包，買越多送越多！</div>
+          </div>
+          <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 16, borderRadius: 8 }}>
+            <b style={{ color: "#8c7864" }}>🌸 愛康多件折扣</b>
+            <div style={{ fontSize: 12 }}>13～15包 <b>9折</b>｜16～24包 <b>85折</b><br />25～35包 <b>8折</b>｜36～112包 <b>75折</b><br />113～299包 <b>7折</b>｜300包以上 <b>65折</b></div>
+          </div>
+        </div>
+      </section>
+      
       <section className="mall" id="mall">
         <div className="section-head"><div><span className="eyebrow">SHOP BY BRAND</span><h2>探索品牌商城</h2></div><span className="count">共 {visible.length} 項商品</span></div>
         <div className="brand-tabs">{brands.map((b) => <button key={b} className={brand === b ? "selected" : ""} onClick={() => setBrand(b)}>{b}</button>)}</div>
