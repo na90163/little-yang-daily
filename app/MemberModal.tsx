@@ -8,6 +8,19 @@ const BANK_NAME = "中華郵政 700";
 const BANK_ACCOUNT = "01214040243618";
 const ACCOUNT_NAME = "楊芷琪";
 
+const toZhError = (msg?: string) => {
+  if (!msg) return "操作未完成，請稍後再試。";
+  const secMatch = msg.match(/after (\d+) seconds/i);
+  if (secMatch) return `操作太頻繁囉！請於 ${secMatch[1]} 秒後再試一次。`;
+  if (msg.includes("rate limit")) return "目前系統較忙碌，請稍候 1 分鐘再試一次。";
+  if (msg.includes("User already registered")) return "此信箱已經註冊過了，請直接切換至「登入」分頁。";
+  if (msg.includes("Invalid login credentials")) return "信箱或密碼輸入錯誤，請重新確認。";
+  if (msg.includes("Password should be at least")) return "密碼長度不足，請至少設定 6 個字元以上。";
+  if (msg.includes("Unable to validate email") || msg.includes("invalid format")) return "信箱格式不正確，請檢查是否有漏字或空格。";
+  if (/[a-zA-Z]/.test(msg)) return "系統忙碌中，請稍候片刻再試一次。";
+  return msg;
+};
+
 export default function MemberModal({ open, setOpen, user }: Props) {
   const [mode, setMode] = useState<"login" | "signup" | "forgot" | "reset">("login");
   const [email, setEmail] = useState("");
@@ -32,17 +45,32 @@ export default function MemberModal({ open, setOpen, user }: Props) {
   if (!open) return null;
 
   const handleAuth = async (e: React.FormEvent) => {
-    e.preventDefault(); setLoading(true); setMsg("");
-    if (mode === "login") { const { error } = await supabase.auth.signInWithPassword({ email, password }); if (error) setMsg("登入失敗：" + error.message); else setOpen(false); }
-    else if (mode === "signup") { const { error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName.trim(), phone: phone.trim() } } }); if (error) setMsg("註冊失敗：" + error.message); else setOpen(false); }
-    else if (mode === "forgot") { const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin }); setMsg(error ? "發送失敗：" + error.message : "重設密碼信已寄出！"); }
-    else if (mode === "reset") { const { error } = await supabase.auth.updateUser({ password }); if (error) setMsg("更新失敗：" + error.message); else { setMsg("密碼已更新！"); setMode("login"); } }
+    e.preventDefault();
+    if (loading) return;
+    setLoading(true);
+    setMsg("");
+    if (mode === "login") {
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) setMsg("登入失敗：" + toZhError(error.message));
+      else setOpen(false);
+    } else if (mode === "signup") {
+      const { error } = await supabase.auth.signUp({ email, password, options: { data: { full_name: fullName.trim(), phone: phone.trim() } } });
+      if (error) setMsg("註冊失敗：" + toZhError(error.message));
+      else setOpen(false);
+    } else if (mode === "forgot") {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+      setMsg(error ? "發送失敗：" + toZhError(error.message) : "重設密碼信已寄出！");
+    } else if (mode === "reset") {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) setMsg("更新失敗：" + toZhError(error.message));
+      else { setMsg("密碼已更新！"); setMode("login"); }
+    }
     setLoading(false);
   };
 
   const updateStatus = async (o: any, nextStatus: string, okMsg: string) => {
     const { error } = await supabase.from("orders").update({ status: nextStatus }).eq("id", o.id);
-    if (error) return alert("操作失敗：" + error.message);
+    if (error) return alert("操作失敗：" + toZhError(error.message));
     alert(okMsg); setSel({ ...o, status: nextStatus }); loadOrders();
   };
 
@@ -55,7 +83,6 @@ export default function MemberModal({ open, setOpen, user }: Props) {
     if (!reason || !reason.trim()) return;
     updateStatus(o, `🔄 申請退貨中（${reason.trim()}）`, "已送出退貨申請！請同步透過 LINE 官方帳號傳送商品照片以便為您處理。");
   };
-
   const inp = { padding: 10, border: "1px solid #dfd6c7", borderRadius: 6, fontSize: 13, width: "100%" };
 
   return (
@@ -100,7 +127,7 @@ export default function MemberModal({ open, setOpen, user }: Props) {
             {mode === "signup" && <><input type="text" required placeholder="請輸入真實姓名" value={fullName} onChange={(e) => setFullName(e.target.value)} style={inp} /><input type="tel" required placeholder="請輸入聯絡電話" value={phone} onChange={(e) => setPhone(e.target.value)} style={inp} /></>}
             {mode !== "reset" && <input type="email" required placeholder="請輸入 Email 信箱" value={email} onChange={(e) => setEmail(e.target.value)} style={inp} />}
             {mode !== "forgot" && <input type="password" required minLength={6} placeholder={mode === "reset" ? "請輸入新密碼（至少6碼）" : "請輸入密碼（至少6碼）"} value={password} onChange={(e) => setPassword(e.target.value)} style={inp} />}
-            <button type="submit" disabled={loading} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 6, padding: 12, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>{loading ? "處理中..." : mode === "login" ? "登入會員" : mode === "signup" ? "立即註冊" : mode === "forgot" ? "寄送重設密碼信" : "確認修改密碼"}</button>
+            <button type="submit" disabled={loading} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 6, padding: 12, fontSize: 14, fontWeight: 600, cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.65 : 1 }}>{loading ? "處理中..." : mode === "login" ? "登入會員" : mode === "signup" ? "立即註冊" : mode === "forgot" ? "寄送重設密碼信" : "確認修改密碼"}</button>
             {mode === "login" && <button type="button" onClick={() => { setMode("forgot"); setMsg(""); }} style={{ background: "none", border: 0, color: "#8c7864", fontSize: 12, cursor: "pointer", textDecoration: "underline" }}>忘記密碼？點此重設</button>}
             {msg && <div style={{ background: "#ebe3d5", padding: 10, borderRadius: 6, fontSize: 12, textAlign: "center" }}>{msg}</div>}
           </form>
@@ -109,4 +136,3 @@ export default function MemberModal({ open, setOpen, user }: Props) {
     </div>
   );
 }
-
