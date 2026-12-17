@@ -6,7 +6,10 @@ import { products as initProducts } from "@/lib/products";
 const ADMIN = "na90163@gmail.com";
 const STD = ["待匯款 / 處理中", "已核帳 / 備貨中", "已出貨", "已完成", "已取消"];
 const fmt = (n: number) => new Intl.NumberFormat("zh-TW").format(n);
-const BRAND_INFO: Record<string, string> = { "其他": "嚴選優質原料，通過多項安心檢驗，日常保養首選。" };
+const BRAND_INFO: Record<string, string> = {
+  "小羊嚴選": "小羊親自試用嚴選，把關日常好品質，安心推薦給你。",
+  "其他": "嚴選優質原料，通過多項安心檢驗，日常保養首選。"
+};
 
 export default function AdminPage() {
   const [u, setU] = useState<any>(null);
@@ -42,6 +45,48 @@ export default function AdminPage() {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
     a.download = filename; a.click();
+  };
+
+  const importCSV = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f) return;
+    const text = (await f.text()).replace(/^\uFEFF/, "");
+    const lines = text.split(/\r?\n/).filter((l) => l.trim());
+    if (lines.length < 2) return alert("CSV 檔案內容為空，請確認至少有一筆商品資料！");
+
+    const parseLine = (line: string) => {
+      const res: string[] = [];
+      let cur = "", inQ = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') { if (inQ && line[i + 1] === '"') { cur += '"'; i++; } else inQ = !inQ; }
+        else if (ch === "," && !inQ) { res.push(cur.trim()); cur = ""; }
+        else cur += ch;
+      }
+      res.push(cur.trim());
+      return res;
+    };
+
+    const rows = lines.slice(1).map(parseLine).filter((r) => r[2] && r[3]);
+    if (!rows.length) return alert("找不到有效的商品資料，請確認「商品名稱」與「價格」欄位都有填寫！");
+
+    const now = Date.now();
+    const payload = rows.map((r, idx) => ({
+      id: `p-${now}-${idx}`,
+      brand: r[0] || "其他",
+      category: r[1] || "一般",
+      name: r[2],
+      price: Math.max(0, Number(String(r[3]).replace(/[^0-9.]/g, "")) || 0),
+      stock: r[4] !== undefined && r[4] !== "" ? Math.max(0, Number(String(r[4]).replace(/[^0-9]/g, "")) || 0) : 50,
+      description: r[5] || "",
+      active: true,
+    }));
+
+    const { error } = await supabase.from("products").insert(payload);
+    if (error) return alert("匯入失敗：" + error.message);
+    alert(`🎉 成功批次匯入 ${payload.length} 件商品！`);
+    load();
   };
 
   const addProd = async () => {
@@ -184,12 +229,14 @@ export default function AdminPage() {
             <input placeholder="商品名稱*" value={np.name} onChange={(e) => setNp({ ...np, name: e.target.value })} style={{ ...inp, flex: 1, minWidth: 110 }} />
             <input type="number" placeholder="價格*" value={np.price} onChange={(e) => setNp({ ...np, price: e.target.value })} style={{ ...inp, width: 65 }} />
             <input type="number" placeholder="庫存" value={np.stock} onChange={(e) => setNp({ ...np, stock: e.target.value })} style={{ ...inp, width: 55 }} />
-            <button onClick={addProd} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 4, padding: "6px 10px", fontSize: 12, fontWeight: 600 }}>➕新增</button>
+            <button onClick={addProd} style={{ background: "#8c7864", color: "#fff", border: 0, borderRadius: 4, padding: "6px 10px", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>➕新增</button>
           </div>
 
-          <div style={{ display: "flex", gap: 6 }}>
-            <button onClick={async () => { const { error } = await supabase.from("products").upsert(initProducts.map(({ id, brand, category, name, price, active }) => ({ id, brand, category, name, price, stock: 50, active }))); alert(error ? error.message : "匯入成功"); load(); }} style={darkBtn}>匯入初始商品</button>
-            <input placeholder="搜尋商品或廠商..." value={kw} onChange={(e) => setKw(e.target.value)} style={{ ...inp, flex: 1, borderRadius: 6 }} />
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            <button onClick={() => dlCSV("廠商,分類,商品名稱,價格,庫存,商品說明", [["小羊嚴選", "日常用品", "範例商品A", 350, 20, "商品特色說明（選填）"], ["艾多美", "保健品", "範例商品B", 1200, 50, ""]], "商品批次匯入範本.csv")} style={{ ...btn, borderRadius: 6, padding: "8px 10px", fontWeight: 600 }}>📥 下載 CSV 範本</button>
+            <label style={{ ...darkBtn, display: "inline-flex", alignItems: "center" }}>📂 上傳 CSV 批次匯入<input type="file" accept=".csv" onChange={importCSV} style={{ display: "none" }} /></label>
+            <button onClick={async () => { const { error } = await supabase.from("products").upsert(initProducts.map(({ id, brand, category, name, price, active }) => ({ id, brand, category, name, price, stock: 50, active }))); alert(error ? error.message : "匯入成功"); load(); }} style={{ ...btn, borderRadius: 6, padding: "8px 10px" }}>匯入初始商品</button>
+            <input placeholder="搜尋商品或廠商..." value={kw} onChange={(e) => setKw(e.target.value)} style={{ ...inp, flex: 1, minWidth: 140, borderRadius: 6 }} />
           </div>
 
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
