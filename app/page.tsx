@@ -8,6 +8,10 @@ import MemberModal from "./MemberModal";
 const LOGO_URL = "/logo.png";
 const ADMIN_EMAIL = "na90163@gmail.com";
 const baseBrands = ["全部", "愛康", "葡眾", "安麗", "艾多美", "小羊嚴選"];
+const DEFAULT_BANNERS = [
+  { id: "def-1", image_url: "/banner1.jpg", target_brand: "全部" },
+  { id: "def-2", image_url: "/banner2.jpg", target_brand: "小羊嚴選" },
+];
 const money = (n: number) => new Intl.NumberFormat("zh-TW").format(Math.round(n));
 
 export default function HomePage() {
@@ -20,13 +24,24 @@ export default function HomePage() {
   const [user, setUser] = useState<any>(null);
   const [selectedProd, setSelectedProd] = useState<any>(null);
   const [zoomImg, setZoomImg] = useState<string | null>(null);
+  const [banners, setBanners] = useState<any[]>(DEFAULT_BANNERS);
+  const [bIdx, setBIdx] = useState(0);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setUser(data.user));
     const { data: sub } = supabase.auth.onAuthStateChange((_, s) => setUser(s?.user || null));
     supabase.from("products").select("*").then(({ data }) => { if (data && data.length > 0) setList(data); });
+    supabase.from("banners").select("*").order("sort_order").order("created_at", { ascending: false }).then(({ data }) => {
+      if (data && data.length > 0) setBanners(data);
+    });
     return () => sub.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (banners.length <= 1) return;
+    const t = setInterval(() => setBIdx((i) => (i + 1) % banners.length), 4000);
+    return () => clearInterval(t);
+  }, [banners.length]);
 
   const brands = useMemo(() => {
     const activeBrands = new Set(list.filter((p) => p.active).map((p) => p.brand));
@@ -82,32 +97,42 @@ export default function HomePage() {
           <img src={LOGO_URL} alt="小羊日常" style={{ width: 540, height: 540, maxWidth: "100%", objectFit: "contain", mixBlendMode: "multiply" }} />
         </div>
       </section>
-                  <section id="promo" style={{ padding: "40px clamp(20px,8vw,110px)", background: "#f8f5ef", borderBottom: "1px solid #dfd6c7" }}>
-        <div style={{ textAlign: "center", marginBottom: 20 }}>
-          <span className="eyebrow">SPECIAL OFFERS</span>
-          <h2 style={{ fontSize: 24, margin: "8px 0" }}>館內優惠與<em>免運指南</em></h2>
-          <p style={{ color: "#8c7864", fontSize: 13, margin: 0 }}>📦 全館四品牌合計滿 <b>NT$ 1,000</b> 免運費（未滿運費 NT$ 60）</p>
-        </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, fontSize: 13, lineHeight: 1.7 }}>
-          <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 16, borderRadius: 8 }}>
-            <b style={{ color: "#8c7864" }}>🌿 葡眾滿額贈（不累加）</b>
-            <div>• 滿 $3,500 送 YaYa 舒緩膏 1 瓶<br />• 滿 $6,000 送 YaYa 舒緩膏 2 瓶</div>
+
+      {banners.length > 0 && (
+        <section style={{ maxWidth: 1120, margin: "12px auto 20px", padding: "0 16px" }}>
+          <div style={{ position: "relative", borderRadius: 14, overflow: "hidden", boxShadow: "0 6px 20px rgba(92,78,65,0.12)", background: "#f5efe6" }}>
+            <a href="#mall" onClick={() => { if (banners[bIdx]?.target_brand) setBrand(banners[bIdx].target_brand); }} style={{ display: "block" }}>
+              <img
+                src={banners[bIdx]?.image_url}
+                alt="活動輪播"
+                onError={(e) => { (e.currentTarget.parentElement!.parentElement!.parentElement as HTMLElement).style.display = "none"; }}
+                style={{ width: "100%", maxHeight: 380, objectFit: "cover", display: "block" }}
+              />
+            </a>
+            {banners.length > 1 && (
+              <>
+                <button onClick={() => setBIdx((i) => (i - 1 + banners.length) % banners.length)} style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", background: "rgba(255,255,255,0.85)", border: 0, borderRadius: "50%", width: 32, height: 32, fontSize: 18, cursor: "pointer", color: "#5c4e41" }} aria-label="上一張">‹</button>
+                <button onClick={() => setBIdx((i) => (i + 1) % banners.length)} style={{ position: "absolute", right: 10, top: "50%", transform: "translateY(-50%)", background: "rgba(255,255,255,0.85)", border: 0, borderRadius: "50%", width: 32, height: 32, fontSize: 18, cursor: "pointer", color: "#5c4e41" }} aria-label="下一張">›</button>
+                <div style={{ position: "absolute", bottom: 10, left: "50%", transform: "translateX(-50%)", display: "flex", gap: 6 }}>
+                  {banners.map((_, idx) => (
+                    <button key={idx} onClick={() => setBIdx(idx)} style={{ width: idx === bIdx ? 18 : 8, height: 8, borderRadius: 99, border: 0, background: idx === bIdx ? "#8c7864" : "rgba(255,255,255,0.8)", cursor: "pointer", transition: "all 0.2s" }} aria-label={`第 ${idx + 1} 張`} />
+                  ))}
+                </div>
+              </>
+            )}
           </div>
-          <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 16, borderRadius: 8 }}>
-            <b style={{ color: "#8c7864" }}>🪥 艾多美滿額贈</b>
-            <div>• 滿 $1,000 送牙刷 1 支（大小頭可選）<br />• 滿 $2,000 加送蜂膠牙膏 200g 1 條（皆送）</div>
+        </section>
+      )}
+
+      <section style={{ maxWidth: 1120, margin: "0 auto 20px", padding: "0 16px" }}>
+        <div style={{ background: "#f8f5ef", border: "1px solid #dfd6c7", borderRadius: 12, padding: "14px 18px", display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <span style={{ background: "#8c584c", color: "#fff", fontSize: 11, fontWeight: 600, padding: "3px 8px", borderRadius: 6 }}>🎁 優惠資訊</span>
+            <span style={{ fontSize: 13, color: "#5c4e41", fontWeight: 500 }}>全館滿額享好禮優惠，加入購物車自動計算符合贈品！</span>
           </div>
-          <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 16, borderRadius: 8 }}>
-            <b style={{ color: "#8c7864" }}>🎁 安麗獨家累贈</b>
-            <div>• 每滿 $1,000 送愛康護墊 1 包（20片）<br />• 滿 $2,000 送 2 包，買越多送越多！</div>
-          </div>
-          <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 16, borderRadius: 8 }}>
-            <b style={{ color: "#8c7864" }}>🌸 愛康多件折扣</b>
-            <div style={{ fontSize: 12 }}>13～15包 <b>9折</b>｜16～24包 <b>85折</b><br />25～35包 <b>8折</b>｜36～112包 <b>75折</b><br />113～299包 <b>7折</b>｜300包以上 <b>65折</b></div>
-          </div>
+          <a href="#mall" style={{ fontSize: 12, color: "#8c7864", fontWeight: 600, textDecoration: "underline" }}>立即選購 →</a>
         </div>
       </section>
-      
       <section className="mall" id="mall">
         <div className="section-head"><div><span className="eyebrow">SHOP BY BRAND</span><h2>探索品牌商城</h2></div><span className="count">共 {visible.length} 項商品</span></div>
         <div className="brand-tabs">{brands.map((b) => <button key={b} className={brand === b ? "selected" : ""} onClick={() => setBrand(b)}>{b}</button>)}</div>
@@ -144,6 +169,7 @@ export default function HomePage() {
           })}
         </div>
       </section>
+
       {selectedProd && (
         <div onClick={() => setSelectedProd(null)} style={{ position: "fixed", inset: 0, background: "rgba(45,36,28,0.55)", zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
           <div onClick={(e) => e.stopPropagation()} style={{ background: "#fff", borderRadius: 12, maxWidth: 520, width: "100%", maxHeight: "88vh", overflowY: "auto", padding: 20, position: "relative", boxShadow: "0 12px 32px rgba(0,0,0,0.2)", fontFamily: "sans-serif" }}>
