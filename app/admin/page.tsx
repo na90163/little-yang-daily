@@ -11,11 +11,11 @@ const BRAND_INFO: Record<string, string> = {
   "其他": "嚴選優質原料，通過多項安心檢驗，日常保養首選。"
 };
 const SKU_PREFIX: Record<string, string> = {
-  "小羊嚴選": "YG-",
-  "葡眾": "PZ-",
-  "安麗": "AM-",
-  "艾多美": "AT-",
-  "愛康": "IK-",
+  "小羊嚴選": "YG",
+  "愛康": "IK",
+  "葡眾": "PZ",
+  "安麗": "AM",
+  "艾多美": "AT",
 };
 
 export default function AdminPage() {
@@ -24,6 +24,7 @@ export default function AdminPage() {
   const [orders, setOrders] = useState<any[]>([]);
   const [items, setItems] = useState<any[]>([]);
   const [members, setMembers] = useState<any[]>([]);
+  const [banners, setBanners] = useState<any[]>([]);
   const [ok, setOk] = useState(false);
   const [ed, setEd] = useState<any>(null);
   const [brand, setBrand] = useState("全部");
@@ -32,12 +33,13 @@ export default function AdminPage() {
   const [ym, setYm] = useState(new Date().toISOString().slice(0, 7));
 
   const load = async () => {
-    const [{ data: o }, { data: p }, { data: m }] = await Promise.all([
+    const [{ data: o }, { data: p }, { data: m }, { data: b }] = await Promise.all([
       supabase.from("orders").select("*").order("created_at", { ascending: false }),
       supabase.from("products").select("*").order("sku", { ascending: true, nullsFirst: false }).order("id"),
       supabase.rpc("get_admin_members"),
+      supabase.from("banners").select("*").order("sort_order").order("created_at", { ascending: false }),
     ]);
-    if (o) setOrders(o); if (p) setItems(p); if (m) setMembers(m);
+    if (o) setOrders(o); if (p) setItems(p); if (m) setMembers(m); if (b) setBanners(b);
   };
 
   useEffect(() => {
@@ -57,30 +59,29 @@ export default function AdminPage() {
   const autoAssignSku = async () => {
     const missing = items.filter((p) => !p.sku || !String(p.sku).trim());
     if (!missing.length) return alert("所有商品都已經有貨號（SKU）囉！");
-    if (!confirm(`共有 ${missing.length} 件商品尚未編碼，確定要自動依品牌補齊 8 碼貨號嗎？（已有貨號的商品不會變動）`)) return;
+    if (!confirm(`共有 ${missing.length} 件商品尚未編碼，確定要自動依品牌補齊貨號（如 PZ-0001）嗎？`)) return;
 
     const maxMap: Record<string, number> = {};
     items.forEach((p) => {
-      const s = String(p.sku || "").trim();
-      if (/^\d{8}$/.test(s)) {
-        const pre = s.slice(0, 4), num = parseInt(s.slice(4), 10);
+      const m = String(p.sku || "").trim().match(/^([A-Z]+)-(\d+)$/i);
+      if (m) {
+        const pre = m[1].toUpperCase(), num = parseInt(m[2], 10);
         if (!maxMap[pre] || num > maxMap[pre]) maxMap[pre] = num;
       }
     });
 
     for (const p of missing) {
-      const pre = SKU_PREFIX[p.brand] || "1799";
+      const pre = SKU_PREFIX[p.brand] || "OT";
       const nextNum = (maxMap[pre] || 0) + 1;
       maxMap[pre] = nextNum;
-      const newSku = `${pre}${String(nextNum).padStart(4, "0")}`;
+      const newSku = `${pre}-${String(nextNum).padStart(4, "0")}`;
       await supabase.from("products").update({ sku: newSku }).eq("id", p.id);
     }
     alert(`🎉 已完成 ${missing.length} 件商品自動編碼！`);
     load();
   };
-
   const importCSV = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const f = e.target.files?.[0];
+    const f = e.target.files?.item(0);
     e.target.value = "";
     if (!f) return;
     const text = (await f.text()).replace(/^\uFEFF/, "");
@@ -171,6 +172,17 @@ export default function AdminPage() {
     if (!error) await upProd(id, field, supabase.storage.from("product-images").getPublicUrl(p).data.publicUrl);
   };
 
+  const uploadBanner = async (f?: File) => {
+    if (!f) return;
+    const p = `banner-${Date.now()}.${f.name.split(".").pop() || "jpg"}`;
+    const { error } = await supabase.storage.from("product-images").upload(p, f, { upsert: true });
+    if (error) return alert("圖片上傳失敗：" + error.message);
+    const url = supabase.storage.from("product-images").getPublicUrl(p).data.publicUrl;
+    const { error: dbErr } = await supabase.from("banners").insert({ image_url: url, target_brand: "全部", sort_order: banners.length + 1 });
+    if (dbErr) return alert("儲存輪播失敗（請確認已建立 banners 資料表）：" + dbErr.message);
+    load();
+  };
+
   const genDesc = (p: any) => {
     const intro = BRAND_INFO[p.brand] || `【${p.brand || "嚴選品牌"}】品質把關，安心信賴。`;
     const isH = p.category?.includes("保健") || p.name?.match(/益生菌|葉黃素|魚油|維他命|膠原|酵素/);
@@ -184,7 +196,6 @@ export default function AdminPage() {
     const p = prompt("電話：", m.phone === "未填寫" ? "" : m.phone);
     if (p !== null) { await supabase.rpc("update_admin_member", { target_id: m.id, new_name: n.trim(), new_phone: p.trim() }); load(); }
   };
-
   if (!ok) return <div style={{ padding: 40, textAlign: "center" }}>載入中...</div>;
   if (u?.email !== ADMIN) return <div style={{ padding: 40, textAlign: "center" }}><h3>僅限管理員</h3><a href="/">返回</a></div>;
 
@@ -196,7 +207,7 @@ export default function AdminPage() {
   const dashInp = { fontSize: 11, color: "#8c7864", border: "1px dashed #dfd6c7", borderRadius: 4, padding: "2px 6px" };
   const brands = ["全部", ...Array.from(new Set(items.map((p) => p.brand).filter(Boolean)))];
   const cats = Array.from(new Set(items.map((p) => p.category).filter(Boolean)));
-  const filtered = items.filter((p) => (brand === "全部" || p.brand === brand) && (!kw || p.name?.includes(kw) || p.brand?.includes(kw) || String(p.sku || "").includes(kw)));
+  const filtered = items.filter((p) => (brand === "全部" || p.brand === brand) && (!kw || p.name?.includes(kw) || p.brand?.includes(kw) || String(p.sku || "").toLowerCase().includes(kw.toLowerCase())));
 
   return (
     <main style={{ maxWidth: 800, margin: "0 auto", padding: 16, fontFamily: "sans-serif" }}>
@@ -209,8 +220,8 @@ export default function AdminPage() {
       </div>
 
       <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
-        {[["orders", `訂單(${orders.length})`], ["products", `商品(${items.length})`], ["members", `會員(${members.length})`]].map(([k, t]) => (
-          <button key={k} onClick={() => setTab(k)} style={{ flex: 1, padding: 10, borderRadius: 6, border: "1px solid #dfd6c7", background: tab === k ? "#8c7864" : "#fff", color: tab === k ? "#fff" : "#5c4e41", fontWeight: 600, fontSize: 12 }}>{t}</button>
+        {[["orders", `訂單(${orders.length})`], ["products", `商品(${items.length})`], ["banners", `輪播(${banners.length})`], ["members", `會員(${members.length})`]].map(([k, t]) => (
+          <button key={k} onClick={() => setTab(k)} style={{ flex: 1, padding: 10, borderRadius: 6, border: "1px solid #dfd6c7", background: tab === k ? "#8c7864" : "#fff", color: tab === k ? "#fff" : "#5c4e41", fontWeight: 600, fontSize: 12, cursor: "pointer" }}>{t}</button>
         ))}
       </div>
 
@@ -282,12 +293,12 @@ export default function AdminPage() {
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
             <button onClick={autoAssignSku} style={{ ...darkBtn, background: "#8c584c" }}>🔢 一鍵自動編碼</button>
             <button onClick={() => dlCSV("貨號(SKU),廠商,分類,商品名稱,價格,庫存,狀態", items.map((p) => [p.sku || "", p.brand, p.category, p.name, p.price, p.stock, p.active ? "上架" : "下架"]), `小羊日常商品編碼表_${new Date().toISOString().slice(0, 10)}.csv`)} style={{ ...btn, borderRadius: 6, padding: "8px 10px", fontWeight: 600 }}>📋 匯出編碼總表 (Menu)</button>
-            <button onClick={() => dlCSV("貨號(SKU),廠商,分類,商品名稱,價格,庫存,商品說明", [["17070001", "葡眾", "保養品", "蟬花護手霜", 580, 20, "商品特色說明（選填）"], ["17010001", "小羊嚴選", "日常用品", "範例商品B", 350, 50, ""]], "商品批次匯入範本.csv")} style={{ ...btn, borderRadius: 6, padding: "8px 10px" }}>📥 下載 CSV 範本</button>
+            <button onClick={() => dlCSV("貨號(SKU),廠商,分類,商品名稱,價格,庫存,商品說明", [["PZ-0001", "葡眾", "保養品", "蟬花護手霜", 280, 20, "商品特色說明（選填）"], ["YG-0001", "小羊嚴選", "日常用品", "範例商品B", 350, 50, ""]], "商品批次匯入範本.csv")} style={{ ...btn, borderRadius: 6, padding: "8px 10px" }}>📥 下載 CSV 範本</button>
             <label style={{ ...darkBtn, display: "inline-flex", alignItems: "center" }}>📂 上傳 CSV 批次匯入<input type="file" accept=".csv" onChange={importCSV} style={{ display: "none" }} /></label>
           </div>
 
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-            <input placeholder="搜尋貨號、商品或廠商..." value={kw} onChange={(e) => setKw(e.target.value)} style={{ ...inp, flex: 1, minWidth: 160, borderRadius: 6 }} />
+            <input placeholder="搜尋貨號(如 PZ-0001)、商品或廠商..." value={kw} onChange={(e) => setKw(e.target.value)} style={{ ...inp, flex: 1, minWidth: 160, borderRadius: 6 }} />
             {brands.map((b: any) => (
               <button key={b} onClick={() => setBrand(b)} style={{ padding: "5px 10px", borderRadius: 16, border: "1px solid #8c7864", background: brand === b ? "#8c7864" : "#fff", color: brand === b ? "#fff" : "#5c4e41", fontSize: 12, fontWeight: 600 }}>{b}</button>
             ))}
@@ -308,7 +319,7 @@ export default function AdminPage() {
                 <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12 }}>
                   <span>$</span><input type="number" defaultValue={p.price} onBlur={(e) => upProd(p.id, "price", +e.target.value)} style={{ ...inp, width: 60 }} />
                   <span>庫存</span><input type="number" defaultValue={p.stock} onBlur={(e) => upProd(p.id, "stock", +e.target.value)} style={{ ...inp, width: 50 }} />
-                  <label style={btn}>主圖<input type="file" accept="image/*" onChange={(e) => upImg(p.id, e.target.files?.[0], "image")} style={{ display: "none" }} /></label>
+                  <label style={btn}>主圖<input type="file" accept="image/*" onChange={(e) => upImg(p.id, e.target.files?.item(0) || undefined, "image")} style={{ display: "none" }} /></label>
                   {p.image && <button onClick={() => upProd(p.id, "image", null)} style={delBtn}>刪主圖</button>}
                 </div>
               </div>
@@ -320,7 +331,7 @@ export default function AdminPage() {
                     <button type="button" onClick={() => genDesc(p)} style={{ background: "#f3ece1", color: "#5c4e41", border: "1px solid #d5c7b2", borderRadius: 4, padding: "2px 6px", fontSize: 11, cursor: "pointer" }}>✨ 一鍵生成草稿</button>
                   </div>
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                    <label style={btn}>📄 {p.detail_image ? "更換詳情圖" : "上傳詳情圖"}<input type="file" accept="image/*" onChange={(e) => upImg(p.id, e.target.files?.[0], "detail_image")} style={{ display: "none" }} /></label>
+                    <label style={btn}>📄 {p.detail_image ? "更換詳情圖" : "上傳詳情圖"}<input type="file" accept="image/*" onChange={(e) => upImg(p.id, e.target.files?.item(0) || undefined, "detail_image")} style={{ display: "none" }} /></label>
                     {p.detail_image && <>
                       <a href={p.detail_image} target="_blank" rel="noreferrer" style={{ fontSize: 11, color: "#8c7864" }}>預覽</a>
                       <button onClick={() => upProd(p.id, "detail_image", null)} style={delBtn}>刪圖</button>
@@ -328,6 +339,30 @@ export default function AdminPage() {
                   </div>
                 </div>
                 <textarea rows={2} value={p.description || ""} placeholder="輸入簡短重點，或點擊上方「✨ 一鍵生成草稿」..." onChange={(e) => setItems((x) => x.map((i) => (i.id === p.id ? { ...i, description: e.target.value } : i)))} onBlur={(e) => upProd(p.id, "description", e.target.value.trim())} style={{ ...inp, width: "100%", boxSizing: "border-box", lineHeight: 1.5, resize: "vertical" }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      {tab === "banners" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ ...box, background: "#f8f5ef", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+            <span style={{ fontSize: 12, color: "#5c4e41" }}>建議尺寸比例 <b>16:6</b>（如 1200×450），上傳後首頁將自動切換顯示。</span>
+            <label style={{ ...darkBtn, display: "inline-flex", alignItems: "center" }}>🖼️ 新增廣告輪播圖<input type="file" accept="image/*" onChange={(e) => uploadBanner(e.target.files?.item(0) || undefined)} style={{ display: "none" }} /></label>
+          </div>
+          {banners.length === 0 ? <p style={{ color: "#968778", fontSize: 13, textAlign: "center", padding: 20 }}>目前後台尚未上傳輪播圖（首頁將顯示預設圖片）。</p> : banners.map((b) => (
+            <div key={b.id} style={{ ...box, display: "flex", flexDirection: "column", gap: 8 }}>
+              <img src={b.image_url} alt="廣告預覽" style={{ width: "100%", maxHeight: 180, objectFit: "cover", borderRadius: 6 }} />
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12 }}>
+                  <span>點擊跳轉品牌：</span>
+                  <select value={b.target_brand || "全部"} onChange={async (e) => { await supabase.from("banners").update({ target_brand: e.target.value }).eq("id", b.id); load(); }} style={inp}>
+                    {["全部", "小羊嚴選", "愛康", "葡眾", "安麗", "艾多美"].map((br) => <option key={br} value={br}>{br}</option>)}
+                  </select>
+                  <span>排序：</span>
+                  <input type="number" defaultValue={b.sort_order ?? 0} onBlur={async (e) => { await supabase.from("banners").update({ sort_order: +e.target.value }).eq("id", b.id); load(); }} style={{ ...inp, width: 55 }} />
+                </div>
+                <button onClick={async () => { if (confirm("確定刪除此張輪播圖？")) { await supabase.from("banners").delete().eq("id", b.id); load(); } }} style={delBtn}>刪除廣告</button>
               </div>
             </div>
           ))}
