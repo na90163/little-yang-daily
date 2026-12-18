@@ -127,7 +127,7 @@ export default function HomePage() {
         <div style={{ textAlign: "center", marginBottom: 20 }}>
           <span className="eyebrow">SPECIAL OFFERS</span>
           <h2 style={{ fontSize: 24, margin: "8px 0" }}>館內優惠與<em>免運指南</em></h2>
-          <p style={{ color: "#8c7864", fontSize: 13, margin: 0 }}>📦 全館四品牌合計滿 <b>NT$ 1,000</b> 免運費（未滿運費 NT$ 60）</p>
+          <p style={{ color: "#8c7864", fontSize: 13, margin: 0 }}>📦 全館商品合計滿 <b>NT$ 1,000</b> 免運費（未滿運費 NT$ 60）</p>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 14, fontSize: 13, lineHeight: 1.7 }}>
           <div style={{ background: "#fff", border: "1px solid #dfd6c7", padding: 16, borderRadius: 8 }}>
