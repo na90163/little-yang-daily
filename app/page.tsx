@@ -262,11 +262,44 @@ export default function HomePage() {
 
       <CartDrawer cart={cart} updateQty={updateQty} open={cartOpen} setOpen={setCartOpen} user={user} onOpenMember={() => setMemberOpen(true)} list={list} />
       <MemberModal open={memberOpen} setOpen={setMemberOpen} user={user} />
-
-      <footer className="footer">
-        <div><b>小羊日常 Little Yang Daily</b><p>追求生活中的美好能量</p></div>
-        <small>© 2026 Little Yang Daily.</small>
+      <footer className="footer" style={{ flexDirection: "column", alignItems: "stretch", gap: 20 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 20, fontSize: 13, lineHeight: 1.8, color: "#5c4e41" }}>
+          <div>
+            <b style={{ fontSize: 16, color: "#3d332a" }}>🐑 小羊日常 Little Yang Daily</b>
+            <p style={{ margin: "6px 0 0", color: "#8c7864" }}>追求生活中的美好能量，嚴選日常保健、保養與質感生活好物。</p>
+          </div>
+          <div>
+            <b style={{ color: "#3d332a" }}>💬 客服與社群追蹤</b>
+            <div>官方 LINE：<b>@710blung</b></div>
+            <div>Instagram：<b>@juju_pursuit</b></div>
+            <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+              <a
+                href="https://lin.ee/VDbyBlt"
+                target="_blank"
+                rel="noreferrer"
+                style={{ background: "#06C755", color: "#fff", padding: "6px 12px", borderRadius: 6, fontSize: 12, fontWeight: 600, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
+              >
+                💬 加入官方 LINE
+              </a>
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noreferrer"
+                style={{ background: "#fff", color: "#5c4e41", border: "1px solid #dfd6c7", padding: "6px 12px", borderRadius: 6, fontSize: 12, fontWeight: 600, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
+              >
+                📷 Instagram
+              </a>
+            </div>
+          </div>
+          <div>
+            <b style={{ color: "#3d332a" }}>📦 購物與配送須知</b>
+            <div>付款方式：銀行轉帳匯款（核帳後安排出貨）</div>
+            <div>配送方式：超商取貨 / 宅配寄送</div>
+            <div>退換貨說明：收到商品如有瑕疵，請於 7 日內聯繫官方 LINE</div>
+          </div>
+        </div>
+        <div style={{ borderTop: "1px solid #dfd6c7", paddingTop: 14, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, fontSize: 12, color: "#8c7864" }}>
+          <span>© 2026 小羊日常 Little Yang Daily. All rights reserved.</span>
+          <span>商品圖片與商標權均屬原品牌所有</span>
+        </div>
       </footer>
-    </main>
-  );
-}
