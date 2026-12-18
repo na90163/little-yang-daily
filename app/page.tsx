@@ -303,3 +303,6 @@ export default function HomePage() {
           <span>商品圖片與商標權均屬原品牌所有</span>
         </div>
       </footer>
+    </main>
+  );
+}
