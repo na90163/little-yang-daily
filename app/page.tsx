@@ -8,10 +8,8 @@ import MemberModal from "./MemberModal";
 const LOGO_URL = "/logo.png";
 const ADMIN_EMAIL = "na90163@gmail.com";
 const baseBrands = ["全部", "愛康", "葡眾", "安麗", "艾多美", "小羊嚴選"];
-const DEFAULT_BANNERS = [
-  { id: "def-1", image_url: "/banner1.jpg", target_brand: "全部" },
-  { id: "def-2", image_url: "/banner2.jpg", target_brand: "小羊嚴選" },
-];
+const DEFAULT_BANNERS: any[] = [];
+
 const money = (n: number) => new Intl.NumberFormat("zh-TW").format(Math.round(n));
 
 export default function HomePage() {
