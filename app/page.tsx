@@ -104,7 +104,7 @@ export default function HomePage() {
                 src={banners[bIdx]?.image_url}
                 alt="活動輪播"
                 onError={(e) => { (e.currentTarget.parentElement!.parentElement!.parentElement as HTMLElement).style.display = "none"; }}
-                style={{ width: "100%", maxHeight: 380, objectFit: "cover", display: "block" }}
+                style={{ width: "100%", maxHeight: 520, objectFit: "contain", display: "block" }}
               />
             </a>
             {banners.length > 1 && (
