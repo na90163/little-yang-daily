@@ -15,7 +15,7 @@ const toZhError = (msg?: string) => {
   if (msg.includes("rate limit")) return "目前系統較忙碌，請稍候 1 分鐘再試一次。";
   if (msg.includes("User already registered")) return "此信箱已經註冊過了，請直接切換至「登入」分頁。";
   if (msg.includes("Invalid login credentials")) return "信箱或密碼輸入錯誤，請重新確認。";
-  if (msg.includes("Email not confirmed")) return "此信箱尚未完成驗證，請先輸入信箱收到的 6 位數驗證碼。";
+  if (msg.includes("Email not confirmed")) return "此信箱尚未完成驗證，請先輸入信箱收到的驗證碼。";
   if (msg.includes("Token has expired") || msg.includes("invalid token") || msg.includes("Otp")) return "驗證碼輸入錯誤或已過期，請重新確認或點擊「重新發送驗證碼」。";
   if (msg.includes("Password should be at least")) return "密碼長度不足，請至少設定 6 個字元以上。";
   if (msg.includes("New password should be different")) return "新密碼不能與舊密碼相同，請重新設定。";
@@ -70,7 +70,7 @@ export default function MemberModal({ open, setOpen, user }: Props) {
           await supabase.auth.resend({ type: "signup", email });
           setOtp("");
           setMode("verify");
-          setMsg("此帳號尚未驗證，已重新寄送 6 位數驗證碼至您的信箱！");
+          setMsg("此帳號尚未驗證，已重新寄送驗證碼至您的信箱！");
         } else {
           setMsg("登入失敗：" + toZhError(error.message));
         }
@@ -86,7 +86,7 @@ export default function MemberModal({ open, setOpen, user }: Props) {
       } else {
         setOtp("");
         setMode("verify");
-        setMsg("驗證碼已寄出！請至信箱查看 6 位數數字並輸入於上方。");
+        setMsg("驗證碼已寄出！請至信箱查看驗證碼並輸入於上方。");
       }
     } else if (mode === "verify") {
       const { error } = await supabase.auth.verifyOtp({
@@ -120,7 +120,7 @@ export default function MemberModal({ open, setOpen, user }: Props) {
     setMsg("");
     const { error } = await supabase.auth.resend({ type: "signup", email });
     if (error) setMsg("重寄失敗：" + toZhError(error.message));
-    else setMsg("新的 6 位數驗證碼已重新寄出，請至信箱查收！");
+    else setMsg("新的驗證碼已重新寄出，請至信箱查收！");
     setLoading(false);
   };
 
@@ -192,15 +192,15 @@ export default function MemberModal({ open, setOpen, user }: Props) {
             {mode === "verify" ? (
               <>
                 <div style={{ background: "#f8f5ef", border: "1px solid #dfd6c7", padding: 12, borderRadius: 8, fontSize: 13, color: "#5c4e41", lineHeight: 1.6 }}>
-                  我們已將 6 位數驗證碼寄送至：<br />
+                  我們已將驗證碼寄送至：<br />
                   <b style={{ color: "#8c584c" }}>{email}</b>
                 </div>
                 <input
                   type="text"
                   inputMode="numeric"
-                  maxLength={6}
+                  maxLength={8}
                   required
-                  placeholder="請輸入 6 位數驗證碼"
+                  placeholder="請輸入驗證碼"
                   value={otp}
                   onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
                   style={{ ...inp, textAlign: "center", fontSize: 20, letterSpacing: 6, fontWeight: 700 }}
