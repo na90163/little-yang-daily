@@ -25,21 +25,24 @@ export default function AdminPage() {
   const [items, setItems] = useState<any[]>([]);
   const [members, setMembers] = useState<any[]>([]);
   const [banners, setBanners] = useState<any[]>([]);
+  const [faqs, setFaqs] = useState<any[]>([]);
   const [ok, setOk] = useState(false);
   const [ed, setEd] = useState<any>(null);
   const [brand, setBrand] = useState("全部");
   const [kw, setKw] = useState("");
   const [np, setNp] = useState({ sku: "", brand: "", name: "", price: "", stock: "50", category: "" });
+  const [nfaq, setNfaq] = useState({ question: "", answer: "" });
   const [ym, setYm] = useState(new Date().toISOString().slice(0, 7));
 
   const load = async () => {
-    const [{ data: o }, { data: p }, { data: m }, { data: b }] = await Promise.all([
+    const [{ data: o }, { data: p }, { data: m }, { data: b }, { data: f }] = await Promise.all([
       supabase.from("orders").select("*").order("created_at", { ascending: false }),
       supabase.from("products").select("*").order("sku", { ascending: true, nullsFirst: false }).order("id"),
       supabase.rpc("get_admin_members"),
       supabase.from("banners").select("*").order("sort_order").order("created_at", { ascending: false }),
+      supabase.from("faqs").select("*").order("sort_order").order("created_at"),
     ]);
-    if (o) setOrders(o); if (p) setItems(p); if (m) setMembers(m); if (b) setBanners(b);
+    if (o) setOrders(o); if (p) setItems(p); if (m) setMembers(m); if (b) setBanners(b); if (f) setFaqs(f);
   };
 
   useEffect(() => {
@@ -142,6 +145,13 @@ export default function AdminPage() {
     setNp({ sku: "", brand: "", name: "", price: "", stock: "50", category: "" }); load();
   };
 
+  const addFaq = async () => {
+    if (!nfaq.question.trim() || !nfaq.answer.trim()) return alert("請填寫問題與回答內容");
+    const { error } = await supabase.from("faqs").insert({ question: nfaq.question.trim(), answer: nfaq.answer.trim(), sort_order: faqs.length + 1 });
+    if (error) return alert("新增 FAQ 失敗：" + error.message);
+    setNfaq({ question: "", answer: "" }); load();
+  };
+
   const startEd = (o: any) => setEd({ id: o.id, rows: (o.items_text || "").split("\n").filter(Boolean).map((l: string) => {
     const m = l.match(/^(.*?)\s*[x×*]\s*(\d+)/i), name = (m ? m[1] : l).trim(), qty = m ? +m[2] : 1;
     const p = items.find((i) => name.includes(i.name) || i.name.includes(name));
@@ -179,7 +189,7 @@ export default function AdminPage() {
     if (error) return alert("圖片上傳失敗：" + error.message);
     const url = supabase.storage.from("product-images").getPublicUrl(p).data.publicUrl;
     const { error: dbErr } = await supabase.from("banners").insert({ image_url: url, target_brand: "全部", sort_order: banners.length + 1 });
-    if (dbErr) return alert("儲存輪播失敗（請確認已建立 banners 資料表）：" + dbErr.message);
+    if (dbErr) return alert("儲存輪播失敗：" + dbErr.message);
     load();
   };
 
@@ -219,9 +229,9 @@ export default function AdminPage() {
         </div>
       </div>
 
-      <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
-        {[["orders", `訂單(${orders.length})`], ["products", `商品(${items.length})`], ["banners", `輪播(${banners.length})`], ["members", `會員(${members.length})`]].map(([k, t]) => (
-          <button key={k} onClick={() => setTab(k)} style={{ flex: 1, padding: 10, borderRadius: 6, border: "1px solid #dfd6c7", background: tab === k ? "#8c7864" : "#fff", color: tab === k ? "#fff" : "#5c4e41", fontWeight: 600, fontSize: 12, cursor: "pointer" }}>{t}</button>
+      <div style={{ display: "flex", gap: 4, marginBottom: 14 }}>
+        {[["orders", `訂單(${orders.length})`], ["products", `商品(${items.length})`], ["banners", `輪播(${banners.length})`], ["faqs", `FAQ(${faqs.length})`], ["members", `會員(${members.length})`]].map(([k, t]) => (
+          <button key={k} onClick={() => setTab(k)} style={{ flex: 1, padding: "9px 4px", borderRadius: 6, border: "1px solid #dfd6c7", background: tab === k ? "#8c7864" : "#fff", color: tab === k ? "#fff" : "#5c4e41", fontWeight: 600, fontSize: 11, cursor: "pointer" }}>{t}</button>
         ))}
       </div>
 
@@ -350,7 +360,7 @@ export default function AdminPage() {
             <span style={{ fontSize: 12, color: "#5c4e41" }}>建議尺寸比例 <b>16:6</b>（如 1200×450），上傳後首頁將自動切換顯示。</span>
             <label style={{ ...darkBtn, display: "inline-flex", alignItems: "center" }}>🖼️ 新增廣告輪播圖<input type="file" accept="image/*" onChange={(e) => uploadBanner(e.target.files?.item(0) || undefined)} style={{ display: "none" }} /></label>
           </div>
-          {banners.length === 0 ? <p style={{ color: "#968778", fontSize: 13, textAlign: "center", padding: 20 }}>目前後台尚未上傳輪播圖（首頁將顯示預設圖片）。</p> : banners.map((b) => (
+          {banners.length === 0 ? <p style={{ color: "#968778", fontSize: 13, textAlign: "center", padding: 20 }}>目前後台尚未上傳輪播圖。</p> : banners.map((b) => (
             <div key={b.id} style={{ ...box, display: "flex", flexDirection: "column", gap: 8 }}>
               <img src={b.image_url} alt="廣告預覽" style={{ width: "100%", maxHeight: 180, objectFit: "cover", borderRadius: 6 }} />
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
@@ -364,6 +374,28 @@ export default function AdminPage() {
                 </div>
                 <button onClick={async () => { if (confirm("確定刪除此張輪播圖？")) { await supabase.from("banners").delete().eq("id", b.id); load(); } }} style={delBtn}>刪除廣告</button>
               </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === "faqs" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ ...box, background: "#f8f5ef", display: "flex", flexDirection: "column", gap: 8 }}>
+            <b style={{ fontSize: 13, color: "#5c4e41" }}>➕ 新增常見問題</b>
+            <input placeholder="輸入問題標題（例如：💳 下單後要如何付款？）" value={nfaq.question} onChange={(e) => setNfaq({ ...nfaq, question: e.target.value })} style={{ ...inp, width: "100%", boxSizing: "border-box" }} />
+            <textarea rows={3} placeholder="輸入詳細回答內容..." value={nfaq.answer} onChange={(e) => setNfaq({ ...nfaq, answer: e.target.value })} style={{ ...inp, width: "100%", boxSizing: "border-box", resize: "vertical" }} />
+            <button onClick={addFaq} style={{ ...darkBtn, alignSelf: "flex-end" }}>新增 FAQ</button>
+          </div>
+          {faqs.map((f) => (
+            <div key={f.id} style={{ ...box, display: "flex", flexDirection: "column", gap: 8 }}>
+              <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                <span style={{ fontSize: 11, color: "#8c7864" }}>排序</span>
+                <input type="number" defaultValue={f.sort_order ?? 0} onBlur={async (e) => { await supabase.from("faqs").update({ sort_order: +e.target.value }).eq("id", f.id); load(); }} style={{ ...inp, width: 48 }} />
+                <input defaultValue={f.question} onBlur={async (e) => { const v = e.target.value.trim(); if (v && v !== f.question) { await supabase.from("faqs").update({ question: v }).eq("id", f.id); load(); } }} style={{ ...inp, flex: 1, fontWeight: 600 }} />
+                <button onClick={async () => { if (confirm("確定刪除此題 FAQ？")) { await supabase.from("faqs").delete().eq("id", f.id); load(); } }} style={delBtn}>刪除</button>
+              </div>
+              <textarea rows={3} defaultValue={f.answer} onBlur={async (e) => { const v = e.target.value.trim(); if (v && v !== f.answer) { await supabase.from("faqs").update({ answer: v }).eq("id", f.id); load(); } }} style={{ ...inp, width: "100%", boxSizing: "border-box", lineHeight: 1.6, resize: "vertical" }} />
             </div>
           ))}
         </div>
