@@ -138,11 +138,15 @@ export default function AdminPage() {
     load();
   };
 
-  const addProd = async () => {
-    if (!np.name.trim() || !np.price) return alert("請填寫商品名稱與價格");
-    const { error } = await supabase.from("products").insert({ id: `p-${Date.now()}`, sku: np.sku.trim() || null, brand: np.brand.trim() || "其他", category: np.category.trim() || "一般", name: np.name.trim(), price: +np.price, stock: +(np.stock || 50), sort_order: 100, active: true });
-    if (error) return alert("新增失敗：" + error.message);
-    setNp({ sku: "", brand: "", name: "", price: "", stock: "50", category: "" }); load();
+    const upProd = async (id: string, f: string, v: any) => {
+    await supabase.from("products").update({ [f]: v }).eq("id", id);
+    setItems((x) => {
+      const next = x.map((i) => (i.id === id ? { ...i, [f]: v } : i));
+      if (f === "sort_order") {
+        next.sort((a, b) => (a.sort_order ?? 100) - (b.sort_order ?? 100));
+      }
+      return next;
+    });
   };
 
   const addFaq = async () => {
