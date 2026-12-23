@@ -41,9 +41,14 @@ export default function CartDrawer({ cart, updateQty, open, setOpen, user, onOpe
   return (
     <>
       {s.count > 0 && !open && (
-        <div onClick={() => setOpen(true)} style={{ position: "fixed", bottom: 20, left: "50%", transform: "translateX(-50%)", background: "#5c4e41", color: "#fff", padding: "12px 20px", borderRadius: 30, boxShadow: "0 8px 24px rgba(0,0,0,0.2)", display: "flex", alignItems: "center", gap: 10, cursor: "pointer", zIndex: 45, fontSize: 13, maxWidth: "92vw" }}>
-          <span>🛒 已選 <b>{s.count}</b> 件 ｜ 折後 <b>NT$ {fmt(s.goodsTotal)}</b></span>
-          <span style={{ background: "#ebe3d5", color: "#5c4e41", padding: "4px 10px", borderRadius: 14, fontWeight: 600 }}>去結帳 →</span>
+        <div onClick={() => setOpen(true)} style={{ position: "fixed", bottom: 72, left: "50%", transform: "translateX(-50%)", background: "#5c4e41", color: "#fff", padding: "10px 16px", borderRadius: 30, boxShadow: "0 8px 24px rgba(0,0,0,0.22)", display: "flex", alignItems: "center", gap: 10, cursor: "pointer", zIndex: 45, fontSize: 12, width: "max-content", maxWidth: "94vw" }}>
+          <div style={{ display: "flex", flexDirection: "column", lineHeight: 1.35 }}>
+            <span>🛒 已選 <b>{s.count}</b> 件 ｜ 折後 <b>NT$ {fmt(s.goodsTotal)}</b></span>
+            <span style={{ fontSize: 11, color: s.shipGap > 0 ? "#f2d8b3" : "#9be7b5", fontWeight: 600 }}>
+              {s.shipGap > 0 ? `🚚 再差 NT$ ${fmt(s.shipGap)} 享免運` : "🎉 已享全館免運費"}
+            </span>
+          </div>
+          <span style={{ background: "#ebe3d5", color: "#5c4e41", padding: "6px 12px", borderRadius: 16, fontWeight: 600, whiteSpace: "nowrap" }}>去結帳 →</span>
         </div>
       )}
       {open && (
