@@ -140,7 +140,7 @@ export default function AdminPage() {
 
   const addProd = async () => {
     if (!np.name.trim() || !np.price) return alert("請填寫商品名稱與價格");
-    const { error } = await supabase.from("products").insert({ id: `p-${Date.now()}`, sku: np.sku.trim() || null, brand: np.brand.trim() || "其他", category: np.category.trim() || "一般", name: np.name.trim(), price: +np.price, stock: +(np.stock || 50), active: true });
+    const { error } = await supabase.from("products").insert({ id: `p-${Date.now()}`, sku: np.sku.trim() || null, brand: np.brand.trim() || "其他", category: np.category.trim() || "一般", name: np.name.trim(), price: +np.price, stock: +(np.stock || 50), sort_order: 100, active: true });
     if (error) return alert("新增失敗：" + error.message);
     setNp({ sku: "", brand: "", name: "", price: "", stock: "50", category: "" }); load();
   };
@@ -256,13 +256,10 @@ export default function AdminPage() {
                 {isEd ? (
                   <div style={{ background: "#f8f5ef", padding: 8, borderRadius: 6, display: "flex", flexDirection: "column", gap: 6 }}>
                     {ed.rows.map((r: any, i: number) => (
-                <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, flexWrap: "wrap" }}>
-                  <span>$</span><input type="number" defaultValue={p.price} onBlur={(e) => upProd(p.id, "price", +e.target.value)} style={{ ...inp, width: 60 }} />
-                  <span>庫存</span><input type="number" defaultValue={p.stock} onBlur={(e) => upProd(p.id, "stock", +e.target.value)} style={{ ...inp, width: 50 }} />
-                  <span>排序</span><input type="number" defaultValue={p.sort_order ?? 100} onBlur={(e) => upProd(p.id, "sort_order", +e.target.value)} style={{ ...inp, width: 45 }} />
-                  <label style={btn}>主圖<input type="file" accept="image/*" onChange={(e) => upImg(p.id, e.target.files?.item(0) || undefined, "image")} style={{ display: "none" }} /></label>
-                  {p.image && <button onClick={() => upProd(p.id, "image", null)} style={delBtn}>刪主圖</button>}
-                </div>
+                      <div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <span>{r.name} (${r.price})</span>
+                        <input type="number" min={0} value={r.qty} onChange={(e) => setEd({ ...ed, rows: ed.rows.map((x: any, j: number) => j === i ? { ...x, qty: Math.max(0, +e.target.value) } : x) })} style={{ width: 55, padding: 4, border: "1px solid #8c7864", borderRadius: 4, textAlign: "center" }} />
+                      </div>
                     ))}
                     <div style={{ display: "flex", justifyContent: "flex-end", gap: 6 }}>
                       <button onClick={() => setEd(null)} style={btn}>取消</button>
@@ -329,9 +326,10 @@ export default function AdminPage() {
                   </div>
                   <input defaultValue={p.name || ""} placeholder="商品名稱" onBlur={(e) => { const v = e.target.value.trim(); if (v && v !== p.name) upProd(p.id, "name", v); }} style={{ ...dashInp, fontWeight: 600, fontSize: 13, color: "#333", width: "100%", boxSizing: "border-box" }} />
                 </div>
-                <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, flexWrap: "wrap" }}>
                   <span>$</span><input type="number" defaultValue={p.price} onBlur={(e) => upProd(p.id, "price", +e.target.value)} style={{ ...inp, width: 60 }} />
                   <span>庫存</span><input type="number" defaultValue={p.stock} onBlur={(e) => upProd(p.id, "stock", +e.target.value)} style={{ ...inp, width: 50 }} />
+                  <span>排序</span><input type="number" defaultValue={p.sort_order ?? 100} onBlur={(e) => upProd(p.id, "sort_order", +e.target.value)} style={{ ...inp, width: 45 }} />
                   <label style={btn}>主圖<input type="file" accept="image/*" onChange={(e) => upImg(p.id, e.target.files?.item(0) || undefined, "image")} style={{ display: "none" }} /></label>
                   {p.image && <button onClick={() => upProd(p.id, "image", null)} style={delBtn}>刪主圖</button>}
                 </div>
