@@ -4,7 +4,7 @@ import { calcCart } from "@/lib/promo";
 import { supabase } from "@/lib/supabase";
 import { Product } from "@/lib/products";
 
-const LINE_URL = "https://lin" + ".ee/65YRXIh";
+const LINE_URL = "https://lin" + ".ee/VDbyBlt";
 const BANK_NAME = "中華郵政 700";
 const BANK_ACCOUNT = "01214040243618";
 const ACCOUNT_NAME = "楊芷琪";
@@ -36,6 +36,7 @@ export default function CartDrawer({ cart, updateQty, open, setOpen, user, onOpe
 
   const box = { background: "#fff", border: "1px solid #dfd6c7", padding: 12, borderRadius: 8 };
   const inp = { padding: 10, border: "1px solid #dfd6c7", borderRadius: 6, fontSize: 13, background: "#fff" };
+  const shipPct = Math.min(100, Math.round((s.goodsTotal / 1000) * 100));
 
   return (
     <>
@@ -55,7 +56,18 @@ export default function CartDrawer({ cart, updateQty, open, setOpen, user, onOpe
             {!user && <div onClick={() => { setOpen(false); onOpenMember(); }} style={{ background: "#fff5f2", border: "1px solid #edd6cb", padding: 10, borderRadius: 8, fontSize: 12, color: "#8c584c", cursor: "pointer", textAlign: "center" }}>💡 <b>點此登入/註冊會員</b>，結帳後可隨時查詢歷史訂單！</div>}
             {s.items.length === 0 ? <p style={{ color: "#968778", textAlign: "center", padding: "40px 0" }}>購物車目前是空的，快去挑選商品吧！</p> : (
               <>
-                {(s.hint || s.shipGap > 0) && <div style={{ background: "#ebe3d5", padding: 10, borderRadius: 8, fontSize: 12, lineHeight: 1.6 }}>{s.hint && <div>💡 {s.hint}</div>}{s.shipGap > 0 && <div>🚚 再買 <b>NT$ {fmt(s.shipGap)}</b> 即可享全館免運！</div>}</div>}
+                <div style={{ background: s.shipGap > 0 ? "#ebe3d5" : "#e6f4ea", color: s.shipGap > 0 ? "#5c4e41" : "#1e7e34", padding: 12, borderRadius: 8, fontSize: 12, lineHeight: 1.6 }}>
+                  {s.shipGap > 0 ? (
+                    <div>🚚 再買 <b>NT$ {fmt(s.shipGap)}</b> 即可享全館免運費！</div>
+                  ) : (
+                    <div style={{ fontWeight: 600 }}>🎉 恭喜！本筆訂單已享全館免運費！</div>
+                  )}
+                  <div style={{ width: "100%", height: 6, background: "rgba(255,255,255,0.75)", borderRadius: 99, overflow: "hidden", marginTop: 6 }}>
+                    <div style={{ width: `${shipPct}%`, height: "100%", background: s.shipGap > 0 ? "#8c7864" : "#06C755", transition: "width 0.3s ease" }} />
+                  </div>
+                  {s.hint && <div style={{ marginTop: 6, paddingTop: 6, borderTop: "1px dashed rgba(92,78,65,0.2)", color: "#8c584c", fontWeight: 500 }}>💡 {s.hint}</div>}
+                </div>
+
                 {s.items.map(({ product: p, qty }) => (
                   <div key={p.id} style={{ ...box, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                     <div style={{ flex: 1 }}><small style={{ color: "#8c7864" }}>{p.brand}</small><div style={{ fontSize: 13, fontWeight: 500 }}>{p.name}</div><small style={{ color: "#968778" }}>NT$ {fmt(p.price)} / 件</small></div>
@@ -90,7 +102,15 @@ export default function CartDrawer({ cart, updateQty, open, setOpen, user, onOpe
                   <input placeholder="取貨門市名稱 / 宅配地址（必填）" value={addr} onChange={(e) => setAddr(e.target.value)} style={inp} />
                   <input placeholder="訂單備註（選填）" value={note} onChange={(e) => setNote(e.target.value)} style={inp} />
                   <button onClick={copyOrder} style={{ marginTop: 4, background: "#8c7864", color: "#fff", border: 0, borderRadius: 6, padding: 14, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>📋 {user ? "送出訂單並複製明細" : "一鍵複製完整訂單明細"}</button>
-                  {copied && <div style={{ background: "#e6f4ea", color: "#1e7e34", padding: 12, borderRadius: 6, fontSize: 13, textAlign: "center", lineHeight: 1.6 }}><b>✅ {user ? "訂單已存入會員紀錄並複製！" : "訂單明細已成功複製！"}</b><div>請點擊下方按鈕打開小羊日常 LINE 貼上傳送：</div><a href={LINE_URL} target="_blank" rel="noopener noreferrer" style={{ marginTop: 8, background: "#06C755", color: "#fff", padding: 12, borderRadius: 6, fontWeight: 600, textDecoration: "none", display: "block" }}>💬 前往小羊日常 LINE 貼上訂單 →</a></div>}
+                  {copied && (
+                    <div style={{ background: "#e6f4ea", color: "#1e7e34", padding: 12, borderRadius: 6, fontSize: 13, textAlign: "center", lineHeight: 1.6 }}>
+                      <b>✅ {user ? "訂單已存入會員紀錄並複製！" : "訂單明細已成功複製！"}</b>
+                      <div>請點擊下方按鈕打開小羊日常 LINE 貼上傳送：</div>
+                      <a href={LINE_URL} target="_blank" rel="noopener noreferrer" style={{ marginTop: 8, background: "#06C755", color: "#fff", padding: 12, borderRadius: 6, fontWeight: 600, textDecoration: "none", display: "block" }}>
+                        💬 前往小羊日常 LINE 貼上訂單 →
+                      </a>
+                    </div>
+                  )}
                 </div>
               </>
             )}
