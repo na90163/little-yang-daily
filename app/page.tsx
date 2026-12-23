@@ -274,7 +274,7 @@ export default function HomePage() {
             <div>Instagram：<b>@juju_pursuit</b></div>
             <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
               <a
-                href="https://lin.ee"
+                href="https://lin.ee/VDbyBlt"
                 target="_blank"
                 rel="noreferrer"
                 style={{ background: "#06C755", color: "#fff", padding: "6px 12px", borderRadius: 6, fontSize: 12, fontWeight: 600, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
