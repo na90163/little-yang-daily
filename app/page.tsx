@@ -305,7 +305,7 @@ export default function HomePage() {
       </footer>
 
       <a
-        href="https://lin.ee"
+        href="https://lin.ee/VDbyBlt"
         target="_blank"
         rel="noreferrer"
         aria-label="聯繫官方 LINE 客服"
