@@ -259,9 +259,9 @@ export default function HomePage() {
           />
         </div>
       )}
-
       <CartDrawer cart={cart} updateQty={updateQty} open={cartOpen} setOpen={setCartOpen} user={user} onOpenMember={() => setMemberOpen(true)} list={list} />
       <MemberModal open={memberOpen} setOpen={setMemberOpen} user={user} />
+
       <footer className="footer" style={{ flexDirection: "column", alignItems: "stretch", gap: 20 }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 20, fontSize: 13, lineHeight: 1.8, color: "#5c4e41" }}>
           <div>
@@ -274,7 +274,7 @@ export default function HomePage() {
             <div>Instagram：<b>@juju_pursuit</b></div>
             <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
               <a
-                href="https://lin.ee/VDbyBlt"
+                href="https://lin.ee"
                 target="_blank"
                 rel="noreferrer"
                 style={{ background: "#06C755", color: "#fff", padding: "6px 12px", borderRadius: 6, fontSize: 12, fontWeight: 600, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
@@ -282,7 +282,7 @@ export default function HomePage() {
                 💬 加入官方 LINE
               </a>
               <a
-                href="https://instagram.com"
+                href="https://www.instagram.com/juju_pursuit?jplx=dnV2MzN6bzZkOG1w"
                 target="_blank"
                 rel="noreferrer"
                 style={{ background: "#fff", color: "#5c4e41", border: "1px solid #dfd6c7", padding: "6px 12px", borderRadius: 6, fontSize: 12, fontWeight: 600, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
@@ -303,6 +303,32 @@ export default function HomePage() {
           <span>商品圖片與商標權均屬原品牌所有</span>
         </div>
       </footer>
+
+      <a
+        href="https://lin.ee"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="聯繫官方 LINE 客服"
+        style={{
+          position: "fixed",
+          right: 18,
+          bottom: 20,
+          zIndex: 55,
+          background: "#06C755",
+          color: "#fff",
+          padding: "11px 16px",
+          borderRadius: 99,
+          fontSize: 13,
+          fontWeight: 600,
+          textDecoration: "none",
+          boxShadow: "0 6px 16px rgba(6, 199, 85, 0.35)",
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 6,
+        }}
+      >
+        💬 LINE 客服
+      </a>
     </main>
   );
 }
