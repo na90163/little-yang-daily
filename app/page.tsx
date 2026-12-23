@@ -36,7 +36,7 @@ export default function HomePage() {
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setUser(data.user));
     const { data: sub } = supabase.auth.onAuthStateChange((_, s) => setUser(s?.user || null));
-    supabase.from("products").select("*").then(({ data }) => { if (data && data.length > 0) setList(data); });
+    supabase.from("products").select("*").order("sort_order", { ascending: true }).order("sku", { ascending: true }).then(({ data }) => { if (data && data.length > 0) setList(data); });
     supabase.from("banners").select("*").order("sort_order").order("created_at", { ascending: false }).then(({ data }) => {
       if (data && data.length > 0) setBanners(data);
     });
@@ -57,7 +57,9 @@ export default function HomePage() {
     return baseBrands.filter((b) => b === "全部" || activeBrands.has(b));
   }, [list]);
 
-  const visible = useMemo(() => list.filter((p) => p.active && (brand === "全部" || p.brand === brand) && p.name.toLowerCase().includes(query.trim().toLowerCase())), [list, brand, query]);
+  const visible = useMemo(() => list
+    .filter((p) => p.active && (brand === "全部" || p.brand === brand) && p.name.toLowerCase().includes(query.trim().toLowerCase()))
+    .sort((a, b) => (a.sort_order ?? 100) - (b.sort_order ?? 100)), [list, brand, query]);
   const totalCount = useMemo(() => Object.values(cart).reduce((sum, n) => sum + n, 0), [cart]);
 
   const updateQty = (id: string, delta: number) => {
