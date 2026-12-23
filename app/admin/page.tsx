@@ -137,18 +137,12 @@ export default function AdminPage() {
     alert(`🎉 批次處理完成！新增 ${inserted} 件、更新 ${updated} 件商品。`);
     load();
   };
-
-    const upProd = async (id: string, f: string, v: any) => {
-    await supabase.from("products").update({ [f]: v }).eq("id", id);
-    setItems((x) => {
-      const next = x.map((i) => (i.id === id ? { ...i, [f]: v } : i));
-      if (f === "sort_order") {
-        next.sort((a, b) => (a.sort_order ?? 100) - (b.sort_order ?? 100));
-      }
-      return next;
-    });
+  const addProd = async () => {
+    if (!np.name.trim() || !np.price) return alert("請填寫商品名稱與價格");
+    const { error } = await supabase.from("products").insert({ id: `p-${Date.now()}`, sku: np.sku.trim() || null, brand: np.brand.trim() || "其他", category: np.category.trim() || "一般", name: np.name.trim(), price: +np.price, stock: +(np.stock || 50), sort_order: 100, active: true });
+    if (error) return alert("新增失敗：" + error.message);
+    setNp({ sku: "", brand: "", name: "", price: "", stock: "50", category: "" }); load();
   };
-
   const addFaq = async () => {
     if (!nfaq.question.trim() || !nfaq.answer.trim()) return alert("請填寫問題與回答內容");
     const { error } = await supabase.from("faqs").insert({ question: nfaq.question.trim(), answer: nfaq.answer.trim(), sort_order: faqs.length + 1 });
@@ -173,10 +167,15 @@ export default function AdminPage() {
     await supabase.from("orders").update({ items_text, total_amount: Math.max(0, (o.total_amount || 0) + diff) }).eq("id", o.id);
     setEd(null); load();
   };
-
   const upProd = async (id: string, f: string, v: any) => {
     await supabase.from("products").update({ [f]: v }).eq("id", id);
-    setItems((x) => x.map((i) => (i.id === id ? { ...i, [f]: v } : i)));
+    setItems((x) => {
+      const next = x.map((i) => (i.id === id ? { ...i, [f]: v } : i));
+      if (f === "sort_order") {
+        next.sort((a, b) => (a.sort_order ?? 100) - (b.sort_order ?? 100));
+      }
+      return next;
+    });
   };
 
   const upImg = async (id: string, f?: File, field = "image") => {
