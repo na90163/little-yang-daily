@@ -261,6 +261,52 @@ export default function HomePage() {
       )}
       <CartDrawer cart={cart} updateQty={updateQty} open={cartOpen} setOpen={setCartOpen} user={user} onOpenMember={() => setMemberOpen(true)} list={list} />
       <MemberModal open={memberOpen} setOpen={setMemberOpen} user={user} />
+      <section style={{ maxWidth: 820, margin: "32px auto", padding: "0 16px" }}>
+        <div style={{ textAlign: "center", marginBottom: 16 }}>
+          <span className="eyebrow">FAQ</span>
+          <h2 style={{ fontSize: 22, margin: "6px 0", color: "#3d332a" }}>常見問題與購物說明</h2>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {[
+            {
+              q: "💳 下單後要如何付款與通知對帳？",
+              a: "送出訂單後系統會顯示匯款帳號（中華郵政 700）。請於轉帳完成後，點擊右下角「💬 LINE 客服」加入官方帳號 @710blung，傳送您的「訂購姓名」與「帳號後五碼」，我們核對無誤後會立即為您安排出貨。",
+            },
+            {
+              q: "🚚 運費怎麼計算？下單後多久會收到商品？",
+              a: "全館商品合計滿 NT$ 1,000 即享免運費（未滿運費 NT$ 60）。確認收到款項後，現貨商品約 1～3 個工作天內寄出，超商取貨約 2～3 天配達指定門市。",
+            },
+            {
+              q: "🎁 滿額贈品與多件折扣需要自己加入購物車嗎？",
+              a: "不需要喔！只要購物車內的指定品牌金額或愛康包數達到活動門檻，結帳系統會自動幫您計算折扣與符合的贈品，並隨貨一併寄出。",
+            },
+            {
+              q: "📦 收到商品有問題或需要取消訂單怎麼辦？",
+              a: "若訂單尚未核帳出貨，可至右上角「會員 → 我的訂單」直接申請取消；收到商品後如有任何疑問或瑕疵，請於 7 日內拍照並聯繫官方 LINE 客服（@710blung）為您協助處理。",
+            },
+          ].map((item, idx) => (
+            <details
+              key={idx}
+              style={{
+                background: "#fff",
+                border: "1px solid #dfd6c7",
+                borderRadius: 10,
+                padding: "14px 16px",
+                fontSize: 13,
+                color: "#5c4e41",
+              }}
+            >
+              <summary style={{ fontWeight: 600, color: "#3d332a", cursor: "pointer", listStyle: "none", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span>{item.q}</span>
+                <span style={{ color: "#8c7864", fontSize: 12 }}>▼</span>
+              </summary>
+              <p style={{ margin: "10px 0 0", paddingTop: 10, borderTop: "1px solid #f0e9dd", lineHeight: 1.75, color: "#5c4e41" }}>
+                {item.a}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
 
       <footer className="footer" style={{ flexDirection: "column", alignItems: "stretch", gap: 20 }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 20, fontSize: 13, lineHeight: 1.8, color: "#5c4e41" }}>
