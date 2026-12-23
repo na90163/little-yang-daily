@@ -7,9 +7,16 @@ import MemberModal from "./MemberModal";
 
 const LOGO_URL = "/logo.png";
 const ADMIN_EMAIL = "na90163@gmail.com";
+const LINE_URL = "https://lin" + ".ee/VDbyBlt";
+const IG_URL = "https://instagram.com";
 const baseBrands = ["全部", "愛康", "葡眾", "安麗", "艾多美", "小羊嚴選"];
 const DEFAULT_BANNERS: any[] = [];
-
+const DEFAULT_FAQS = [
+  { id: "f1", question: "💳 下單後要如何付款與通知對帳？", answer: "送出訂單後系統會顯示匯款帳號（中華郵政 700）。請於轉帳完成後，點擊右下角「💬 LINE 客服」加入官方帳號 @710blung，傳送您的「訂購姓名」與「帳號後五碼」，我們核對無誤後會立即為您安排出貨。" },
+  { id: "f2", question: "🚚 運費怎麼計算？下單後多久會收到商品？", answer: "全館商品合計滿 NT$ 1,000 即享免運費（未滿運費 NT$ 60）。確認收到款項後，現貨商品約 1～3 個工作天內寄出，超商取貨約 2～3 天配達指定門市。" },
+  { id: "f3", question: "🎁 滿額贈品與多件折扣需要自己加入購物車嗎？", answer: "不需要喔！只要購物車內的指定品牌金額或愛康包數達到活動門檻，結帳系統會自動幫您計算折扣與符合的贈品，並隨貨一併寄出。" },
+  { id: "f4", question: "📦 收到商品有問題或需要取消訂單怎麼辦？", answer: "若訂單尚未核帳出貨，可至右上角「會員 → 我的訂單」直接申請取消；收到商品後如有任何疑問或瑕疵，請於 7 日內拍照並聯繫官方 LINE 客服（@710blung）為您協助處理。" },
+];
 const money = (n: number) => new Intl.NumberFormat("zh-TW").format(Math.round(n));
 
 export default function HomePage() {
@@ -24,6 +31,7 @@ export default function HomePage() {
   const [zoomImg, setZoomImg] = useState<string | null>(null);
   const [banners, setBanners] = useState<any[]>(DEFAULT_BANNERS);
   const [bIdx, setBIdx] = useState(0);
+  const [faqs, setFaqs] = useState<any[]>(DEFAULT_FAQS);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setUser(data.user));
@@ -31,6 +39,9 @@ export default function HomePage() {
     supabase.from("products").select("*").then(({ data }) => { if (data && data.length > 0) setList(data); });
     supabase.from("banners").select("*").order("sort_order").order("created_at", { ascending: false }).then(({ data }) => {
       if (data && data.length > 0) setBanners(data);
+    });
+    supabase.from("faqs").select("*").order("sort_order").order("created_at").then(({ data }) => {
+      if (data && data.length > 0) setFaqs(data);
     });
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -121,6 +132,7 @@ export default function HomePage() {
           </div>
         </section>
       )}
+
       <section id="promo" style={{ padding: "40px clamp(20px,8vw,110px)", background: "#f8f5ef", borderBottom: "1px solid #dfd6c7" }}>
         <div style={{ textAlign: "center", marginBottom: 20 }}>
           <span className="eyebrow">SPECIAL OFFERS</span>
@@ -146,6 +158,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
       <section className="mall" id="mall">
         <div className="section-head"><div><span className="eyebrow">SHOP BY BRAND</span><h2>探索品牌商城</h2></div><span className="count">共 {visible.length} 項商品</span></div>
         <div className="brand-tabs">{brands.map((b) => <button key={b} className={brand === b ? "selected" : ""} onClick={() => setBrand(b)}>{b}</button>)}</div>
@@ -182,7 +195,6 @@ export default function HomePage() {
           })}
         </div>
       </section>
-
       {selectedProd && (
         <div onClick={() => setSelectedProd(null)} style={{ position: "fixed", inset: 0, background: "rgba(45,36,28,0.55)", zIndex: 60, display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
           <div onClick={(e) => e.stopPropagation()} style={{ background: "#fff", borderRadius: 12, maxWidth: 520, width: "100%", maxHeight: "88vh", overflowY: "auto", padding: 20, position: "relative", boxShadow: "0 12px 32px rgba(0,0,0,0.2)", fontFamily: "sans-serif" }}>
@@ -259,54 +271,41 @@ export default function HomePage() {
           />
         </div>
       )}
+
       <CartDrawer cart={cart} updateQty={updateQty} open={cartOpen} setOpen={setCartOpen} user={user} onOpenMember={() => setMemberOpen(true)} list={list} />
       <MemberModal open={memberOpen} setOpen={setMemberOpen} user={user} />
-      <section style={{ maxWidth: 820, margin: "32px auto", padding: "0 16px" }}>
-        <div style={{ textAlign: "center", marginBottom: 16 }}>
-          <span className="eyebrow">FAQ</span>
-          <h2 style={{ fontSize: 22, margin: "6px 0", color: "#3d332a" }}>常見問題與購物說明</h2>
-        </div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {[
-            {
-              q: "💳 下單後要如何付款與通知對帳？",
-              a: "送出訂單後系統會顯示匯款帳號（中華郵政 700）。請於轉帳完成後，點擊右下角「💬 LINE 客服」加入官方帳號 @710blung，傳送您的「訂購姓名」與「帳號後五碼」，我們核對無誤後會立即為您安排出貨。",
-            },
-            {
-              q: "🚚 運費怎麼計算？下單後多久會收到商品？",
-              a: "全館商品合計滿 NT$ 1,000 即享免運費（未滿運費 NT$ 60）。確認收到款項後，現貨商品約 1～3 個工作天內寄出，超商取貨約 2～3 天配達指定門市。",
-            },
-            {
-              q: "🎁 滿額贈品與多件折扣需要自己加入購物車嗎？",
-              a: "不需要喔！只要購物車內的指定品牌金額或愛康包數達到活動門檻，結帳系統會自動幫您計算折扣與符合的贈品，並隨貨一併寄出。",
-            },
-            {
-              q: "📦 收到商品有問題或需要取消訂單怎麼辦？",
-              a: "若訂單尚未核帳出貨，可至右上角「會員 → 我的訂單」直接申請取消；收到商品後如有任何疑問或瑕疵，請於 7 日內拍照並聯繫官方 LINE 客服（@710blung）為您協助處理。",
-            },
-          ].map((item, idx) => (
-            <details
-              key={idx}
-              style={{
-                background: "#fff",
-                border: "1px solid #dfd6c7",
-                borderRadius: 10,
-                padding: "14px 16px",
-                fontSize: 13,
-                color: "#5c4e41",
-              }}
-            >
-              <summary style={{ fontWeight: 600, color: "#3d332a", cursor: "pointer", listStyle: "none", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span>{item.q}</span>
-                <span style={{ color: "#8c7864", fontSize: 12 }}>▼</span>
-              </summary>
-              <p style={{ margin: "10px 0 0", paddingTop: 10, borderTop: "1px solid #f0e9dd", lineHeight: 1.75, color: "#5c4e41" }}>
-                {item.a}
-              </p>
-            </details>
-          ))}
-        </div>
-      </section>
+
+      {faqs.length > 0 && (
+        <section style={{ maxWidth: 820, margin: "32px auto", padding: "0 16px" }}>
+          <div style={{ textAlign: "center", marginBottom: 16 }}>
+            <span className="eyebrow">FAQ</span>
+            <h2 style={{ fontSize: 22, margin: "6px 0", color: "#3d332a" }}>常見問題與購物說明</h2>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            {faqs.map((item) => (
+              <details
+                key={item.id}
+                style={{
+                  background: "#fff",
+                  border: "1px solid #dfd6c7",
+                  borderRadius: 10,
+                  padding: "14px 16px",
+                  fontSize: 13,
+                  color: "#5c4e41",
+                }}
+              >
+                <summary style={{ fontWeight: 600, color: "#3d332a", cursor: "pointer", listStyle: "none", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <span>{item.question}</span>
+                  <span style={{ color: "#8c7864", fontSize: 12 }}>▼</span>
+                </summary>
+                <p style={{ margin: "10px 0 0", paddingTop: 10, borderTop: "1px solid #f0e9dd", lineHeight: 1.75, color: "#5c4e41", whiteSpace: "pre-line" }}>
+                  {item.answer}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
 
       <footer className="footer" style={{ flexDirection: "column", alignItems: "stretch", gap: 20 }}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 20, fontSize: 13, lineHeight: 1.8, color: "#5c4e41" }}>
@@ -320,7 +319,7 @@ export default function HomePage() {
             <div>Instagram：<b>@juju_pursuit</b></div>
             <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
               <a
-                href="https://lin.ee/VDbyBlt"
+                href={LINE_URL}
                 target="_blank"
                 rel="noreferrer"
                 style={{ background: "#06C755", color: "#fff", padding: "6px 12px", borderRadius: 6, fontSize: 12, fontWeight: 600, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
@@ -328,7 +327,7 @@ export default function HomePage() {
                 💬 加入官方 LINE
               </a>
               <a
-                href="https://www.instagram.com/juju_pursuit?jplx=dnV2MzN6bzZkOG1w"
+                href={IG_URL}
                 target="_blank"
                 rel="noreferrer"
                 style={{ background: "#fff", color: "#5c4e41", border: "1px solid #dfd6c7", padding: "6px 12px", borderRadius: 6, fontSize: 12, fontWeight: 600, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 4 }}
@@ -351,7 +350,7 @@ export default function HomePage() {
       </footer>
 
       <a
-        href="https://lin.ee/VDbyBlt"
+        href={LINE_URL}
         target="_blank"
         rel="noreferrer"
         aria-label="聯繫官方 LINE 客服"
