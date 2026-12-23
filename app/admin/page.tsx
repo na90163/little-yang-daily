@@ -37,7 +37,7 @@ export default function AdminPage() {
   const load = async () => {
     const [{ data: o }, { data: p }, { data: m }, { data: b }, { data: f }] = await Promise.all([
       supabase.from("orders").select("*").order("created_at", { ascending: false }),
-      supabase.from("products").select("*").order("sku", { ascending: true, nullsFirst: false }).order("id"),
+      supabase.from("products").select("*").order("sort_order", { ascending: true }).order("sku", { ascending: true, nullsFirst: false }).order("id"),
       supabase.rpc("get_admin_members"),
       supabase.from("banners").select("*").order("sort_order").order("created_at", { ascending: false }),
       supabase.from("faqs").select("*").order("sort_order").order("created_at"),
